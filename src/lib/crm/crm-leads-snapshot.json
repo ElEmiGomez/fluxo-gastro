@@ -1653,7 +1653,7 @@
     "address": "Rúa de San Pedro de Mezonzo, 32, 15701 Santiago de Compostela, A Coruña, España",
     "zone": "Ensanche",
     "icp_segment": "C",
-    "contact_name": "María (Dueña · SOLO EMAIL)",
+    "contact_name": "María (Dueña · maria.cafesar@gmail.com)",
     "contact_phone": "617 90 89 83",
     "contact_whatsapp": null,
     "instagram": "@cafe_sar_santiagodecompostela",
@@ -1667,7 +1667,7 @@
     "pilot_end_date": null,
     "last_visit_date": "2026-11-28T16:30:00+00:00",
     "next_contact_date": "2026-11-30",
-    "notes": "[28/11 16:30] PRIORIDAD 1 — Dueña María solicitó expresamente recibir la propuesta por EMAIL (NO WhatsApp). Acción: enviar correo breve (4–5 líneas, sin adjuntos pesados) lunes 30/11 orientado a pactar juntada de 5 min el jueves 03/12 con muestra física en mano (25 € expositor / 15 €/mes carta).",
+    "notes": "[28/11 16:30] PRIORIDAD 1 — Email: maria.cafesar@gmail.com (SOLO EMAIL, NO WhatsApp). Dueña María solicitó expresamente recibir la propuesta por correo electrónico. Acción: enviar correo breve (4–5 líneas, sin adjuntos pesados) lunes 30/11 orientado a pactar juntada de 5 min el jueves 03/12 con muestra física en mano (25 € expositor / 15 €/mes carta).",
     "lost_reason": null,
     "pilot_checklist": {
       "qr_placed": false,
@@ -1682,7 +1682,7 @@
       {
         "name": "María",
         "role": "Dueña",
-        "schedule": "SOLO EMAIL (no WhatsApp) · pactar 5 min jue 03/12",
+        "schedule": "SOLO EMAIL: maria.cafesar@gmail.com (NO WhatsApp) · pactar 5 min jue 03/12",
         "is_primary": true
       }
     ],
@@ -1712,7 +1712,7 @@
     "review_stand_mode": "standalone_20",
     "review_stand_fee_eur": 25,
     "created_at": "2026-11-29T13:19:03.485+00:00",
-    "updated_at": "2026-11-29T13:40:53.785822+00:00"
+    "updated_at": "2026-11-29T14:01:13.873234+00:00"
   },
   {
     "id": "2bdeedd1-c731-45fb-8f99-724975426b5d",

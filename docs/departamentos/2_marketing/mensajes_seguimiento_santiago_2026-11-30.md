@@ -36,8 +36,8 @@ Si quieres, hoy preparo un boceto personalizado con el logo de Diplomático (sin
 ---
 
 ## 3. Correo Electrónico → María (Café Sar — Rúa de San Pedro de Mezonzo, 32)
+* **Para:** `maria.cafesar@gmail.com`
 * **Canal estricto:** **SOLO EMAIL** *(NO enviar WhatsApp; María pidió expresamente correo electrónico).*
-* **Nota:** En directorios públicos no aparece correo electrónico de Café Sar (solo Instagram `@cafe_sar_santiagodecompostela`), así que usa la dirección de email que te dio María el sábado.
 * **Formato:** Breve (4–5 líneas), sin adjuntos pesados, directo a pactar 5 minutos el jueves 03/12 con muestra física en mano.
 
 **Asunto:** `Muestra expositor de reseñas Google para Café Sar — Jueves 3`
