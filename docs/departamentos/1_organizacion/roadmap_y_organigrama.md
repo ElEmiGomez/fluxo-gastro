@@ -246,9 +246,33 @@ graph TD
 ---
 
 ### 📍 Fase 4: Santiago de Compostela (Escalado Urbano)
-* **Estado:** ⏳ **PLANIFICADO**
-* **Ámbito Geográfico:** Zona Vieja y Ensanche de Santiago de Compostela.
-* **Objetivos Clave:**
+* **Estado:** 🟢 **EN EJECUCIÓN ACTIVA — Prospección de Campo Ensanche (Inicio 28/11/2026)**
+* **Ámbito Geográfico:** Ensanche (activo) y Zona Vieja / San Pedro de Santiago de Compostela.
+* **Hitos de Campo Reales (28/11/2026):**
+  - [x] Jornada 1 (Ensanche): `8,00 €` invertidos → **12 oportunidades calificadas (`CPL 0,67 €`)**, 1 entrega confirmada (**Rojas Chan**, 20 €), 3 decisores directos (*Black Ball*, *Diplomático*, *Café Sar*) y 6 descartes registrados en Supabase Cloud (`220` leads totales: `161` Santiago + `59` Noia).
+  - [x] Sincronización completa en Supabase Cloud, `crm-leads-snapshot.json` y Google Sheets (`CRM - Santiago, España`).
+  - [x] Archivo maestro y backlog semanal integrados en `docs/departamentos/1_organizacion/informe_prospeccion_santiago_2026-11-28.md`.
+
+#### 🎯 Sprint Semanal Activo (30 Nov – 04 Dic 2026 · Organización General)
+* **Bloque A — Lunes 30/11 (Comercial & Compras):**
+  - [ ] **[P0]** Enviar WhatsApp a **Fran — Black Ball (`681050160`)** (11:00–12:30, 25 € expositor + upsell Carta QR 15 €/mes, entrega jue 03/12).
+  - [ ] **[P0]** Enviar WhatsApp a **Helver — Café Bar Diplomático (`633141933`)** citando a **Moñi** (25 €, entrega jue 03/12).
+  - [ ] **[P0]** Enviar **Email breve (4–5 líneas)** a **María — Café Sar** (pactar 5 min jue 03/12 con muestra).
+  - [x] **[P0]** Logo oficial (`@rojaschang1`), enlace Google Reviews (`ChIJB60DIXP_Lg0RAoVUsyHvBME`) y expositor 300 DPI de **Rojas Chan** listos para imprenta (`20 €` acordados).
+  - [ ] **[P1]** Comprar **soportes de madera con ranura** (3–5 uds iniciales) y pack **pegatinas NFC NTAG215** (20–30 uds, 25–30 mm) + app **NFC Tools**.
+* **Bloque B — Martes 01/12 y Miércoles 02/12 (Producción & Logística):**
+  - [ ] **[P0]** Imprimir (cartulina 300g) y plastificar **Rojas Chan** + diseños aprobados por WhatsApp (verificar todos los QR; NFC siempre por detrás tras plastificar).
+  - [ ] **[P1]** Preparar carpeta **offline** en iPhone: demo **Menú con vídeos** (*Mi Valle*) + demo **Carta QR Fluxo** (*La Cervecería Internacional*).
+  - [ ] **[P1/P2]** Comprar billetes Monbus jue 03/12 (`15:00 → 15:47` / vuelta `18:30 → 19:02`), dejar pack de entreno armado y power bank al 100 %.
+* **Bloque C — Jueves 03/12 (Ejecución Presencial Santiago):**
+  - [ ] **[P0 | 15:55–16:10]** Primera parada obligatoria: **Ad gelo Café Lounge** (ventana tranquila 16:00).
+  - [ ] **[P0]** Entrega y cobro (**20 €**) en **Rojas Chan** (`San Pedro de Mezonzo, 28`) + cierres pactados (*Black Ball*, *Diplomático*, *Café Sar*).
+  - [ ] **[P1]** Demo offline de Menú con vídeos en **Mi Valle** (`Frei Rosendo Salvado, 6`).
+  - [ ] **[P2]** Pasadas breves (*Jocar*, *Montoto*, *Milay*, *Dalia*), sondeo Carta QR/Fluxo en **La Cervecería Internacional** (buscar a **Enrique**) y puertas nuevas en **Praza de Vigo / Frei Rosendo Salvado**.
+* **Bloque D — Producto Fluxo y Diferido:**
+  - [ ] **[P3]** Roadmap de Descubrimiento (validar con dueños antes de programar): *Modo Pantalla Cliente Web con Fotos + QR Reseña al Cobrar* y *Comandero por Voz IA*.
+  - [ ] **[P3 | 04/01/2027]** Retomar **Restaurante Krystal** (`Praza Roxa, 4`).
+* **Objetivos de Escalado:**
   - Penetración en hostelería de alta densidad turística y rotación intensiva.
   - Alianzas estratégicas con distribuidores técnicos locales de TPV ("Instalamos Fluxo sin tocar tu TPV actual").
   - Hito financiero: 25 a 60 locales activos (**2.375 € a 5.610 € MRR**).

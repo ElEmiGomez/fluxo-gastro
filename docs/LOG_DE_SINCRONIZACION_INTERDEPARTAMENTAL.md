@@ -1267,3 +1267,16 @@
   - Enfoque 100% constructivo y de reciprocidad: contactar a Juan Carlos (director de Cáritas Noia) ofreciendo disponibilidad de voluntariado en horarios compatibles con el estudio. Durante esa charla presencial e informal, proponer de forma orgánica facilitar la información de horarios (cartel o mensaje de respuesta automática simple en WhatsApp, sin bots complejos) para ayudar a futuros solicitantes y fortalecer la red de contactos de confianza en Noia.
 
 
+
+---
+## [2026-11-29 14:20] INGESTA DE PROSPECCIÓN SANTIAGO (28/11), ACTUALIZACIÓN CRM (18 LOCALES) Y BACKLOG SEMANA 30 NOV – 04 DIC
+- **Departamentos Sincronizados:** Organización General (COO), Marketing & Ventas, Diseño & Producción Física, Ingeniería & Producto.
+- **Documento Maestro Archivado:** `docs/departamentos/1_organizacion/informe_prospeccion_santiago_2026-11-28.md`
+- **Balance de Campo (Ensanche, 28/11/2026):**
+  - Gasto: `8,00 €` · Oportunidades activas: `12` (`CPL = 0,67 €/lead`) · Exclusiones: `6`.
+  - **Prioridad 0 (Entrega confirmada Jue 03/12):** **Rojas Chan (Chifa Rojas Chang)** (`Rúa de San Pedro de Mezonzo, 28`, `@rojaschang1`, `613 30 56 86`, `4.0★ / 5 reseñas`, Place ID `ChIJB60DIXP_Lg0RAoVUsyHvBME`) — **20 €** acordados; cubre dos viajes y costes de fabricación entrando en positivo.
+  - **Prioridad 1 (Contactos directos Lun 30/11):** **Black Ball** (Fran, WA `681050160`), **Café Bar Diplomático** (Helver, WA `633141933`, ref. Moñi) y **Café Sar** (María, solo Email).
+  - **Prioridad 2–4 (Jue 03/12 y Ene 2027):** *Ad gelo Café Lounge* (ventana L-V 16:00), *Cafe Bar Jocar*, *Mi Valle* (alto ticket: carta/pantallas con vídeos y diseño gráfico), *Montoto*, *Milay ~ Café*, *Cafetería Dalia*, *La Cervecería Internacional* (ref. Enrique — salón grande sin visibilidad → Carta QR/Fluxo) y *Restaurante Krystal* (diferido a `2027-01-04`).
+- **Sincronización CRM SSOT:** Actualizados 3 leads existentes (`Rojas Chan`, `Black Ball`, `Milay ~ Café`) e insertados 15 nuevos (9 activos + 6 `perdido` en lista de exclusión) en **Supabase Cloud (`public.crm_leads`: 220 filas — 161 Santiago + 59 Noia)**, `src/lib/crm/crm-leads-snapshot.json` y **Google Sheets (`CRM - Santiago, España`)**.
+- **Decisiones Registradas:** `DEC-40` (Escalera de Valor 25 €/15 € + MVP Lean con NFC post-plastificado) y `DEC-41` (Playbook de calle 10s + franja 18:00–20:30).
+- **Roadmap de Descubrimiento (Benchmark Chelino vs. Jaratusas — Rocío):** Registrados en `registro_ideas_y_decisiones.md` los módulos futuros **«Modo Pantalla Cliente» vía Web con Fotos + QR Reseña al Cobrar** y **Comandero por Voz con IA** (pendientes de validación de demanda con dueños antes de desarrollo).

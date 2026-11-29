@@ -294,7 +294,7 @@ export const NOIA_COMMERCIAL_EVENTS: NoiaEvent[] = [
 ]
 
 export const CARTA_QR_PRICE_EUR = 15
-export const REVIEW_STAND_PRICE_EUR = 20
+export const REVIEW_STAND_PRICE_EUR = 25
 
 export type ReviewStandMode = 'none' | 'included_carta' | 'standalone_20'
 
