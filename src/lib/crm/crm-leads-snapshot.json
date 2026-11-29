@@ -232,10 +232,10 @@
     "icp_segment": "A",
     "contact_name": "Equipo en barra (muy receptivo)",
     "contact_phone": "613 30 56 86",
-    "contact_whatsapp": "613305686",
+    "contact_whatsapp": "34613305686",
     "instagram": "@rojaschang1",
-    "google_rating": 4.5,
-    "google_reviews_count": 2,
+    "google_rating": 4,
+    "google_reviews_count": 5,
     "score": 10,
     "status": "en_negociacion",
     "target_plan": "carta_15",
@@ -277,7 +277,7 @@
     "review_stand_mode": "standalone_20",
     "review_stand_fee_eur": 20,
     "created_at": "2026-11-23T13:47:18.694+00:00",
-    "updated_at": "2026-11-29T13:19:03.485+00:00"
+    "updated_at": "2026-11-29T13:40:53.785822+00:00"
   },
   {
     "id": "9d6f405c-be78-46a6-bed3-55f9c89df143",
@@ -512,7 +512,7 @@
     "icp_segment": "A",
     "contact_name": "Fran (Dueño)",
     "contact_phone": "681 05 01 60",
-    "contact_whatsapp": "681050160",
+    "contact_whatsapp": "34681050160",
     "instagram": null,
     "google_rating": 4,
     "google_reviews_count": 398,
@@ -558,13 +558,13 @@
     "lead_score": 95,
     "recommended_pitch": "ambos",
     "attachments": [],
-    "custom_slug": null,
+    "custom_slug": "black-ball",
     "logo_url": null,
     "enable_review_gatekeeper": null,
     "review_stand_mode": "standalone_20",
     "review_stand_fee_eur": 25,
     "created_at": "2026-11-23T13:47:18.694+00:00",
-    "updated_at": "2026-11-29T13:19:03.485+00:00"
+    "updated_at": "2026-11-29T13:40:53.785822+00:00"
   },
   {
     "id": "baf51825-ba4d-4773-8631-127658d9dc0f",
@@ -794,7 +794,7 @@
     "icp_segment": "B",
     "contact_name": "Helver (ref. empleada Moñi)",
     "contact_phone": "633 14 19 33",
-    "contact_whatsapp": "633141933",
+    "contact_whatsapp": "34633141933",
     "instagram": "@cafebar.diplomatico",
     "google_rating": 3.6,
     "google_reviews_count": 264,
@@ -851,7 +851,7 @@
     "review_stand_mode": "standalone_20",
     "review_stand_fee_eur": 25,
     "created_at": "2026-11-29T13:19:03.485+00:00",
-    "updated_at": "2026-11-29T13:19:03.485+00:00"
+    "updated_at": "2026-11-29T13:40:53.785822+00:00"
   },
   {
     "id": "dd68b953-e03f-415a-8c50-c582b80cf735",
@@ -1653,7 +1653,7 @@
     "address": "Rúa de San Pedro de Mezonzo, 32, 15701 Santiago de Compostela, A Coruña, España",
     "zone": "Ensanche",
     "icp_segment": "C",
-    "contact_name": "María (Dueña)",
+    "contact_name": "María (Dueña · SOLO EMAIL)",
     "contact_phone": "617 90 89 83",
     "contact_whatsapp": null,
     "instagram": "@cafe_sar_santiagodecompostela",
@@ -1712,7 +1712,7 @@
     "review_stand_mode": "standalone_20",
     "review_stand_fee_eur": 25,
     "created_at": "2026-11-29T13:19:03.485+00:00",
-    "updated_at": "2026-11-29T13:19:03.485+00:00"
+    "updated_at": "2026-11-29T13:40:53.785822+00:00"
   },
   {
     "id": "2bdeedd1-c731-45fb-8f99-724975426b5d",
@@ -3031,13 +3031,13 @@
     "lead_score": 83,
     "recommended_pitch": "ambos",
     "attachments": [],
-    "custom_slug": null,
+    "custom_slug": "milay-cafe",
     "logo_url": null,
     "enable_review_gatekeeper": null,
-    "review_stand_mode": null,
-    "review_stand_fee_eur": null,
+    "review_stand_mode": "none",
+    "review_stand_fee_eur": 0,
     "created_at": "2026-11-23T13:47:18.694+00:00",
-    "updated_at": "2026-11-29T13:19:03.485+00:00"
+    "updated_at": "2026-11-29T13:40:53.785822+00:00"
   },
   {
     "id": "6fc295c1-f621-4a83-ac8f-52bbc69bf2ad",
