@@ -4,7 +4,11 @@ import { useEffect } from 'react'
 
 export function SecurityProtection() {
   useEffect(() => {
-    if (typeof document !== 'undefined') {
+    if (
+      typeof document !== 'undefined' &&
+      typeof window !== 'undefined' &&
+      !window.location.pathname.startsWith('/demo/mi-valle')
+    ) {
       document.title = 'Fluxo - Gastronomic System'
     }
 

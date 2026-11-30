@@ -16,6 +16,7 @@ export function CookieConsentBanner() {
   const isMenuOrStaffRoute =
     pathname?.startsWith('/p/') ||
     pathname?.startsWith('/carta') ||
+    pathname?.startsWith('/demo/mi-valle') ||
     pathname?.startsWith('/jaratusas') ||
     pathname?.startsWith('/casamar') ||
     pathname?.startsWith('/staff/')
