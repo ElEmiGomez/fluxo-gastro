@@ -97,6 +97,63 @@
   }
 }
 
+@keyframes mvBumperCurtain {
+  0% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mvBumperLogoPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translate3d(0, 18px, 0);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  44% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12) translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes mvBumperText {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  80% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
 .mv-ken-burns-zoom {
   animation: mvKenBurnsZoom 13s ease-in-out infinite;
   will-change: transform;
@@ -145,6 +202,21 @@
 
 .mv-live-dot {
   animation: mvPulseDot 1.8s ease-in-out infinite;
+}
+
+.mv-bumper-curtain {
+  animation: mvBumperCurtain 1150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity;
+}
+
+.mv-bumper-logo {
+  animation: mvBumperLogoPop 1150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.mv-bumper-text {
+  animation: mvBumperText 1150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
 
 /* Colombia tricolor thin accent stripe */

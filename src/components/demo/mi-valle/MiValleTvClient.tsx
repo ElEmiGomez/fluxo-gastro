@@ -13,26 +13,34 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Flame,
   Pause,
   Play,
   Sparkles,
   Star,
 } from 'lucide-react';
-import { MI_VALLE_BRAND, MI_VALLE_TV_BOARDS } from '@/data/mi-valle-demo';
+import {
+  MI_VALLE_BRAND,
+  MI_VALLE_TV_SHOWCASE_SCREENS,
+} from '@/data/mi-valle-demo';
 
 const VIRTUAL_WIDTH = 1920;
 const VIRTUAL_HEIGHT = 1080;
 const SLIDE_DURATION_MS = 8000;
+const BUMPER_DURATION_MS = 1150;
 const HUD_AUTOHIDE_MS = 2500;
 
 function parseSlideIndex(raw: string | null): number {
   if (raw === null) return 0;
   const parsed = Number.parseInt(raw, 10);
   if (Number.isNaN(parsed)) return 0;
-  return Math.max(0, Math.min(parsed, MI_VALLE_TV_BOARDS.length - 1));
+  return Math.max(
+    0,
+    Math.min(parsed, MI_VALLE_TV_SHOWCASE_SCREENS.length - 1)
+  );
 }
 
-function parsePausedParam(raw: string | null): boolean {
+function parseBoolParam(raw: string | null): boolean {
   return raw === '1' || raw === 'true';
 }
 
@@ -43,7 +51,11 @@ export function MiValleTvClient() {
     [searchParams]
   );
   const initialPaused = useMemo(
-    () => parsePausedParam(searchParams.get('paused')),
+    () => parseBoolParam(searchParams.get('paused')),
+    [searchParams]
+  );
+  const initialBumper = useMemo(
+    () => parseBoolParam(searchParams.get('bumper')),
     [searchParams]
   );
 
@@ -52,24 +64,53 @@ export function MiValleTvClient() {
   const [cycleKey, setCycleKey] = useState<number>(0);
   const [scale, setScale] = useState<number>(1);
   const [hudVisible, setHudVisible] = useState<boolean>(() => !initialPaused);
+  const [bumperKey, setBumperKey] = useState<number>(0);
+  const [showBumper, setShowBumper] = useState<boolean>(initialBumper);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const remainingMsRef = useRef<number>(SLIDE_DURATION_MS);
   const startedAtRef = useRef<number>(Date.now());
   const hudTimerRef = useRef<number | null>(null);
+  const bumperTimerRef = useRef<number | null>(null);
 
-  const totalSlides = MI_VALLE_TV_BOARDS.length;
-  const currentBoard =
-    MI_VALLE_TV_BOARDS[activeSlide] ?? MI_VALLE_TV_BOARDS[0];
+  const totalSlides = MI_VALLE_TV_SHOWCASE_SCREENS.length;
+  const currentScreen =
+    MI_VALLE_TV_SHOWCASE_SCREENS[activeSlide] ??
+    MI_VALLE_TV_SHOWCASE_SCREENS[0];
+  const prevIndex = (activeSlide - 1 + totalSlides) % totalSlides;
+  const nextIndex = (activeSlide + 1) % totalSlides;
+  const prevScreen = MI_VALLE_TV_SHOWCASE_SCREENS[prevIndex];
+  const nextScreen = MI_VALLE_TV_SHOWCASE_SCREENS[nextIndex];
 
-  // Keep query-param driven state deterministic when params change
+  // Trigger Mi Valle Logo Category Transition Stinger (~1.15s)
+  const triggerLogoBumper = useCallback(() => {
+    if (bumperTimerRef.current !== null) {
+      window.clearTimeout(bumperTimerRef.current);
+    }
+    setShowBumper(true);
+    setBumperKey((k) => k + 1);
+    bumperTimerRef.current = window.setTimeout(() => {
+      setShowBumper(false);
+    }, BUMPER_DURATION_MS);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (bumperTimerRef.current !== null) {
+        window.clearTimeout(bumperTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Deterministic query param sync
   useEffect(() => {
     setActiveSlide(initialSlide);
     setIsPaused(initialPaused);
+    setShowBumper(initialBumper);
     remainingMsRef.current = SLIDE_DURATION_MS;
     setCycleKey((prev) => prev + 1);
     setHudVisible(!initialPaused);
-  }, [initialSlide, initialPaused]);
+  }, [initialSlide, initialPaused, initialBumper]);
 
   // Uniform 1920x1080 virtual stage scaling via ResizeObserver (0 overflow on 844x390 & 1920x1080)
   useEffect(() => {
@@ -131,7 +172,23 @@ export function MiValleTvClient() {
     scheduleHudHide();
   }, [scheduleHudHide]);
 
-  // Auto-advance 24s infinite loop (3 boards x 8s)
+  const jumpToSlide = useCallback(
+    (targetIdx: number, withBumper = true) => {
+      const normalized =
+        ((targetIdx % totalSlides) + totalSlides) % totalSlides;
+      remainingMsRef.current = SLIDE_DURATION_MS;
+      startedAtRef.current = Date.now();
+      setActiveSlide(normalized);
+      setCycleKey((prev) => prev + 1);
+      if (withBumper && !initialPaused) {
+        triggerLogoBumper();
+      }
+      revealHud();
+    },
+    [totalSlides, initialPaused, triggerLogoBumper, revealHud]
+  );
+
+  // Auto-advance infinite loop with Logo Bumper on every category transition
   useEffect(() => {
     if (isPaused) {
       const elapsed = Date.now() - startedAtRef.current;
@@ -144,23 +201,11 @@ export function MiValleTvClient() {
       remainingMsRef.current = SLIDE_DURATION_MS;
       setActiveSlide((prev) => (prev + 1) % totalSlides);
       setCycleKey((prev) => prev + 1);
+      triggerLogoBumper();
     }, remainingMsRef.current);
 
     return () => window.clearTimeout(timer);
-  }, [isPaused, activeSlide, totalSlides, cycleKey]);
-
-  const jumpToSlide = useCallback(
-    (nextIndex: number) => {
-      const normalized =
-        ((nextIndex % totalSlides) + totalSlides) % totalSlides;
-      remainingMsRef.current = SLIDE_DURATION_MS;
-      startedAtRef.current = Date.now();
-      setActiveSlide(normalized);
-      setCycleKey((prev) => prev + 1);
-      revealHud();
-    },
-    [totalSlides, revealHud]
-  );
+  }, [isPaused, activeSlide, totalSlides, cycleKey, triggerLogoBumper]);
 
   const togglePause = useCallback(() => {
     setIsPaused((prev) => !prev);
@@ -170,9 +215,9 @@ export function MiValleTvClient() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'ArrowRight') {
-        jumpToSlide(activeSlide + 1);
+        jumpToSlide(activeSlide + 1, true);
       } else if (event.key === 'ArrowLeft') {
-        jumpToSlide(activeSlide - 1);
+        jumpToSlide(activeSlide - 1, true);
       } else if (event.key === ' ') {
         event.preventDefault();
         togglePause();
@@ -186,7 +231,7 @@ export function MiValleTvClient() {
     <div
       data-testid="tv-viewport-root"
       onClick={revealHud}
-      className="fixed inset-0 h-dvh w-screen overflow-hidden bg-[#0B0B0D] text-[#FAF7F2] select-none flex items-center justify-center"
+      className="fixed inset-0 h-dvh w-screen overflow-hidden bg-[#EFECE5] text-[#141210] select-none flex items-center justify-center"
       style={{
         paddingLeft: 'env(safe-area-inset-left)',
         paddingRight: 'env(safe-area-inset-right)',
@@ -199,7 +244,7 @@ export function MiValleTvClient() {
         ref={viewportRef}
         className="relative w-full h-full flex items-center justify-center overflow-hidden"
       >
-        {/* Fixed Virtual 1920x1080 Overhead Digital Menu Board Stage (Foto 1 Style) */}
+        {/* Fixed Virtual 1920x1080 Luminous Fluxo TV Stage (Matches Carta QR Aesthetic!) */}
         <div
           data-testid="tv-virtual-stage"
           style={{
@@ -207,7 +252,7 @@ export function MiValleTvClient() {
             height: VIRTUAL_HEIGHT,
             transform: `scale(${scale})`,
           }}
-          className="relative shrink-0 origin-center overflow-hidden bg-[#0B0B0D]"
+          className="relative shrink-0 origin-center overflow-hidden bg-[#FAF9F6] text-[#141210]"
         >
           {/* Top 6px Colombia Tricolor Stripe */}
           <div
@@ -215,293 +260,454 @@ export function MiValleTvClient() {
             className="absolute top-0 inset-x-0 h-[6px] z-30 mv-tricolor-bar"
           />
 
-          {/* Top Bar Digital Signage Header (116px) */}
-          <div className="absolute top-[6px] inset-x-0 h-[112px] z-20 px-[64px] bg-[#0F0F13] border-b border-white/10 flex items-center justify-between">
-            <div className="flex items-center gap-[22px]">
-              <img
-                src={`/images/mi-valle/${MI_VALLE_BRAND.logoFile}`}
-                alt={MI_VALLE_BRAND.name}
-                loading="eager"
-                className="w-[82px] h-[82px] object-contain"
-              />
+          {/* CLEAN LUMINOUS HEADER (Prominent Mi Valle Logo + Category Name + Corner Mini QR, ZERO noisy pills!) */}
+          <div className="absolute top-[6px] inset-x-0 h-[126px] z-20 px-[56px] bg-white border-b border-stone-200/90 flex items-center justify-between">
+            {/* Left: Prominent Mi Valle Heart Emblem + Active Category */}
+            <div className="flex items-center gap-[24px]">
+              <div className="w-[92px] h-[92px] rounded-full bg-[#0B0B0D] border-[3px] border-[#E5B53B] p-[5px] shadow-[0_8px_22px_-6px_rgba(20,18,16,0.28)] flex items-center justify-center shrink-0">
+                <img
+                  src={`/images/mi-valle/${MI_VALLE_BRAND.logoFile}`}
+                  alt={MI_VALLE_BRAND.name}
+                  loading="eager"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+
               <div>
-                <p className="text-[32px] font-black tracking-[0.06em] uppercase text-white leading-none">
-                  {MI_VALLE_BRAND.name}
-                </p>
-                <p className="text-[20px] font-semibold text-[#E5B53B] mt-[6px] leading-none">
-                  {MI_VALLE_BRAND.tagline} · {MI_VALLE_BRAND.city}
+                <div className="flex items-center gap-[16px]">
+                  <p className="text-[38px] font-black tracking-tight text-[#141210] leading-none">
+                    {MI_VALLE_BRAND.name}
+                  </p>
+                  <span
+                    aria-hidden="true"
+                    className="w-[8px] h-[8px] rounded-full bg-[#D99B16]"
+                  />
+                  <p className="text-[34px] font-black tracking-tight text-[#B47B09] leading-none">
+                    {currentScreen.categoryTitle}
+                  </p>
+                </div>
+                <p className="text-[21px] font-semibold text-stone-500 mt-[8px] leading-none">
+                  {currentScreen.categorySubtitle}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-[20px]">
-              <span className="px-[22px] py-[10px] rounded-[14px] bg-[#FFD200] text-[#0B0B0D] text-[20px] font-black uppercase tracking-[0.12em]">
-                {currentBoard.boardTag}
-              </span>
-              <span className="inline-flex items-center gap-[10px] px-[20px] py-[10px] rounded-[14px] bg-[#18181F] border border-white/10 text-[20px] font-extrabold text-white">
-                <Star className="w-[22px] h-[22px] text-[#FFD200] fill-[#FFD200]" />
-                <span>{MI_VALLE_BRAND.googleRating} GOOGLE</span>
-              </span>
-            </div>
+            {/* Right: Discreet Fixed Corner Mini-QR (Always Scannable on Category Screens) */}
+            {!currentScreen.showQrFullScreen ? (
+              <div
+                data-testid="tv-corner-mini-qr"
+                className="flex items-center gap-[16px] pl-[22px] pr-[12px] py-[10px] rounded-[22px] bg-[#FAF9F6] border border-stone-200/90 shadow-xs"
+              >
+                <div className="text-right">
+                  <p className="text-[19px] font-black text-[#141210] leading-tight">
+                    Carta en tu móvil
+                  </p>
+                  <p className="text-[15px] font-semibold text-stone-500 leading-tight mt-[2px]">
+                    Escanea con tu cámara
+                  </p>
+                </div>
+                <div className="w-[74px] h-[74px] rounded-[14px] bg-white p-[5px] border border-stone-200 shrink-0">
+                  <img
+                    src={`/images/mi-valle/${MI_VALLE_BRAND.qrFile}`}
+                    alt="QR Carta Mi Valle"
+                    loading="eager"
+                    className="w-full h-full block mv-qr-crisp"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-[12px] px-[20px] py-[10px] rounded-full bg-[#FAF9F6] border border-stone-200">
+                <img
+                  src="/icon-inverted.svg"
+                  alt="Fluxo"
+                  loading="eager"
+                  className="w-[28px] h-[28px] rounded-[7px] border border-slate-200 bg-white p-[2px]"
+                />
+                <span className="text-[19px] font-extrabold text-slate-800">
+                  {MI_VALLE_BRAND.demoBadge}
+                </span>
+              </div>
+            )}
           </div>
 
-          {/* MAIN BOARD BODY (between top 118px header and bottom 46px progress bar) */}
-          {currentBoard.showQr ? (
-            /* ── BOARD 3: DIGITAL MENU BRIDGE + BIG SCANNABLE QR ── */
+          {/* MAIN SHOWCASE BODY (between 132px top header and 118px bottom prev/now/next rail) */}
+          {currentScreen.showQrFullScreen ? (
+            /* ── SCREEN 4: GRAND LUMINOUS QR FINALE ── */
             <div
-              key={`${currentBoard.id}-${cycleKey}`}
+              key={`${currentScreen.id}-${cycleKey}`}
               data-testid={`tv-slide-${activeSlide}`}
-              className="absolute inset-x-0 top-[118px] bottom-0 overflow-hidden"
+              className="absolute inset-x-0 top-[132px] bottom-[118px] px-[64px] py-[44px] flex items-center justify-between gap-[64px] bg-[#FAF9F6]"
             >
-              {/* Atmospheric Background Dish Photo */}
-              <div className="absolute inset-0 overflow-hidden">
-                <img
-                  src={`/images/mi-valle/${currentBoard.imageFile}`}
-                  alt={currentBoard.headline}
-                  loading="eager"
-                  className={`w-full h-full object-cover object-center mv-tv-ken-burns ${
-                    isPaused ? 'mv-paused' : ''
-                  }`}
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      'linear-gradient(100deg, rgba(11,11,13,0.93) 0%, rgba(11,11,13,0.84) 52%, rgba(11,11,13,0.72) 100%)',
-                  }}
-                />
+              {/* Left Copy + Visual Dish Strip */}
+              <div className="flex-1 min-w-0 mv-slide-in">
+                <div className="w-[76px] h-[6px] rounded-full mv-tricolor-bar mb-[24px]" />
+
+                <h1 className="text-[82px] font-black tracking-tight text-[#141210] leading-[1.02] mb-[22px] max-w-[980px]">
+                  Escanea nuestra carta en movimiento
+                </h1>
+
+                <p className="text-[31px] font-medium text-stone-600 leading-[1.35] mb-[36px] max-w-[920px]">
+                  Explora todas las categorías en formato Historias, consulta ingredientes, alérgenos y opiniones desde tu móvil.
+                </p>
+
+                {/* 4 Visual Dish Previews */}
+                <div className="grid grid-cols-4 gap-[18px] max-w-[940px]">
+                  {[
+                    { name: 'Empanadas', price: '2,00 €', img: 'empanadas.jpg' },
+                    { name: 'Salchipapas', price: '5,50 €', img: 'salchipapas.jpg' },
+                    { name: 'Plátano Relleno', price: '4,10 €', img: 'platano-relleno.jpg' },
+                    { name: 'Desayunos', price: 'Desde 1,50 €', img: 'desayuno-colombiano.jpg' },
+                  ].map((item) => (
+                    <div
+                      key={item.name}
+                      className="rounded-[22px] bg-white border border-stone-200/90 overflow-hidden shadow-sm"
+                    >
+                      <div className="w-full h-[142px] overflow-hidden">
+                        <img
+                          src={`/images/mi-valle/${item.img}`}
+                          alt={item.name}
+                          loading="eager"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="px-[14px] py-[12px]">
+                        <p className="text-[19px] font-extrabold text-[#141210] truncate">
+                          {item.name}
+                        </p>
+                        <p className="text-[18px] font-black text-[#B47B09] tabular-nums mt-[2px]">
+                          {item.price}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <div className="relative z-10 h-full px-[76px] pt-[56px] pb-[76px] flex items-center justify-between gap-[64px]">
-                {/* Left Copy Block */}
-                <div className="flex-1 min-w-0 mv-slide-in">
-                  <div className="inline-flex items-center gap-[12px] px-[20px] py-[10px] rounded-full bg-[#FFD200]/15 border border-[#FFD200]/40 mb-[26px]">
-                    <span className="w-[10px] h-[10px] rounded-full bg-[#FFD200]" />
-                    <span className="text-[22px] font-extrabold uppercase tracking-[0.16em] text-[#FFD200]">
-                      {currentBoard.eyebrow}
-                    </span>
-                  </div>
-
-                  <h1 className="text-[84px] font-black tracking-tight text-white leading-[1.03] mb-[26px] max-w-[980px]">
-                    {currentBoard.headline}
-                  </h1>
-
-                  <p className="text-[32px] font-medium text-[#E5E0D8] leading-[1.32] mb-[36px] max-w-[920px]">
-                    {currentBoard.subtitle}
-                  </p>
-
-                  {/* Category Chips */}
-                  <div className="flex flex-wrap items-center gap-[14px] mb-[44px]">
-                    {['Antojitos', 'Desayunos', 'Platos del día', 'Jugos naturales'].map(
-                      (cat) => (
-                        <span
-                          key={cat}
-                          className="px-[22px] py-[12px] rounded-[16px] bg-white/10 border border-white/15 text-[24px] font-extrabold text-white"
-                        >
-                          {cat}
-                        </span>
-                      )
-                    )}
-                  </div>
-
-                  {/* Subtle Fluxo Signature */}
-                  <div className="inline-flex items-center gap-[14px] px-[24px] py-[12px] rounded-full bg-[#141418] border border-[#E5B53B]/40">
-                    <Sparkles className="w-[24px] h-[24px] text-[#FFD200]" />
-                    <span className="text-[22px] font-bold text-[#F6D36B]">
-                      {MI_VALLE_BRAND.demoBadge}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right Pure White High-Contrast QR Card */}
-                <div className="shrink-0 mv-slide-in">
-                  <div className="bg-white p-[36px] rounded-[40px] shadow-[0_28px_80px_rgba(0,0,0,0.65)] border-[4px] border-[#FFD200] flex flex-col items-center">
-                    <img
-                      src={`/images/mi-valle/${MI_VALLE_BRAND.qrFile}`}
-                      alt="Código QR Carta Digital Mi Valle"
-                      loading="eager"
-                      className="w-[410px] h-[410px] block mv-qr-crisp"
-                    />
-                    <div className="mt-[22px] w-full py-[14px] px-[24px] rounded-[18px] bg-[#0B0B0D] text-center">
-                      <p className="text-[24px] font-black tracking-[0.14em] uppercase text-[#FFD200] leading-none">
-                        APUNTA CON TU CÁMARA
-                      </p>
-                    </div>
-                    <p className="mt-[12px] text-[18px] font-bold text-[#524C44]">
-                      fluxo-gastro.vercel.app/demo/mi-valle
+              {/* Right Crisp Elevated QR Card */}
+              <div className="shrink-0 mv-slide-in">
+                <div className="bg-white p-[36px] rounded-[40px] border-[3px] border-[#E5B53B] shadow-[0_24px_70px_-18px_rgba(20,18,16,0.18)] flex flex-col items-center">
+                  <img
+                    src={`/images/mi-valle/${MI_VALLE_BRAND.qrFile}`}
+                    alt="Código QR Carta Digital Mi Valle"
+                    loading="eager"
+                    className="w-[410px] h-[410px] block mv-qr-crisp"
+                  />
+                  <div className="mt-[22px] w-full py-[14px] px-[24px] rounded-[18px] bg-[#141210] text-center">
+                    <p className="text-[24px] font-black tracking-[0.12em] uppercase text-[#FFD200] leading-none">
+                      APUNTA CON TU CÁMARA
                     </p>
                   </div>
+                  <p className="mt-[12px] text-[18px] font-bold text-stone-500">
+                    fluxo-gastro.vercel.app/demo/mi-valle
+                  </p>
                 </div>
               </div>
             </div>
           ) : (
-            /* ── BOARDS 1 & 2: QSR DIGITAL MENU BOARD SPLIT (FOTO 1 STYLE) ── */
+            /* ── SCREENS 1–3: 4 REAL PHOTO PRODUCTS + RECOMENDADO + PROMO/2x1 BANNER ── */
             <div
-              key={`${currentBoard.id}-${cycleKey}`}
+              key={`${currentScreen.id}-${cycleKey}`}
               data-testid={`tv-slide-${activeSlide}`}
-              className="absolute inset-x-0 top-[118px] bottom-0 px-[48px] pt-[34px] pb-[58px] grid grid-cols-12 gap-[36px] overflow-hidden"
-              style={{
-                background:
-                  'radial-gradient(62% 75% at 28% 50%, rgba(229,181,59,0.16) 0%, rgba(11,11,13,0) 70%)',
-              }}
+              className="absolute inset-x-0 top-[132px] bottom-[118px] px-[52px] py-[24px] grid grid-cols-12 gap-[28px] bg-[#FAF9F6] overflow-hidden"
             >
-              {/* LEFT 7 COLUMNS: Giant Studio-Lit Hero Dish Panel + High-Contrast QSR Price Box */}
-              <div className="col-span-7 relative rounded-[34px] overflow-hidden border-[3px] border-[#E5B53B]/45 bg-[#141418] shadow-[0_24px_70px_rgba(0,0,0,0.65)]">
-                <img
-                  src={`/images/mi-valle/${currentBoard.imageFile}`}
-                  alt={currentBoard.headline}
-                  loading="eager"
-                  className={`w-full h-full object-cover object-center brightness-[1.06] saturate-[1.12] mv-tv-ken-burns ${
-                    isPaused ? 'mv-paused' : ''
-                  }`}
-                />
+              {/* LEFT 6 COLUMNS: Giant Featured Spotlight Photo Card with ★ RECOMENDADO Ribbon */}
+              {currentScreen.hero && (
+                <div className="col-span-6 h-full min-h-0 relative rounded-[30px] overflow-hidden bg-[#141210] border-[2px] border-stone-200/90 shadow-[0_20px_56px_-18px_rgba(20,18,16,0.28)]">
+                  <img
+                    src={`/images/mi-valle/${currentScreen.hero.imageFile}`}
+                    alt={currentScreen.hero.name}
+                    loading="eager"
+                    className={`w-full h-full object-cover object-center brightness-[1.04] saturate-[1.08] mv-tv-ken-burns ${
+                      isPaused ? 'mv-paused' : ''
+                    }`}
+                  />
 
-                {/* Dramatic Bottom Scrim for 4m Typography Legibility */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(11,11,13,0.34) 0%, rgba(11,11,13,0.02) 38%, rgba(11,11,13,0.88) 76%, rgba(11,11,13,0.97) 100%)',
-                  }}
-                />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(11,11,13,0.34) 0%, rgba(11,11,13,0.02) 38%, rgba(11,11,13,0.86) 72%, rgba(11,11,13,0.97) 100%)',
+                    }}
+                  />
 
-                {/* Top Left Eyebrow Ribbon */}
-                <div className="absolute top-[28px] left-[32px]">
-                  <span className="inline-flex items-center gap-[10px] px-[22px] py-[10px] rounded-[14px] bg-[#0B0B0D]/85 border border-[#FFD200]/60 text-[20px] font-black uppercase tracking-[0.14em] text-[#FFD200]">
-                    <span className="w-[10px] h-[10px] rounded-full bg-[#FFD200]" />
-                    <span>{currentBoard.eyebrow}</span>
-                  </span>
-                </div>
-
-                {/* Bottom Overlay: Huge Dish Name + Bold High-Contrast QSR Price Box */}
-                <div className="absolute inset-x-[36px] bottom-[34px] flex items-end justify-between gap-[24px] mv-slide-in">
-                  <div className="min-w-0 flex-1">
-                    <h1 className="text-[74px] font-black tracking-tight text-white leading-[1.01] mb-[12px]">
-                      {currentBoard.headline}
-                    </h1>
-                    <p className="text-[28px] font-semibold text-[#E5E0D8] leading-[1.25] max-w-[680px]">
-                      {currentBoard.subtitle}
-                    </p>
+                  {/* High-Contrast ★ RECOMENDADO Badge Top-Left */}
+                  <div className="absolute top-[26px] left-[26px]">
+                    <span
+                      data-testid="tv-hero-recommended-badge"
+                      className="inline-flex items-center gap-[10px] px-[22px] py-[10px] rounded-full bg-[#CE1126] text-white text-[20px] font-black uppercase tracking-[0.12em] shadow-[0_10px_28px_rgba(206,17,38,0.45)] border-[2px] border-white/80"
+                    >
+                      <Star className="w-[20px] h-[20px] text-[#FFD200] fill-[#FFD200]" />
+                      <span>{currentScreen.hero.recommendedLabel}</span>
+                    </span>
                   </div>
 
-                  {currentBoard.priceHighlight && (
-                    <div className="shrink-0 rounded-[24px] bg-[#FFD200] text-[#0B0B0D] px-[32px] py-[20px] shadow-[0_14px_40px_rgba(255,210,0,0.32)] border-[3px] border-white/80 text-center">
-                      <div className="flex items-baseline justify-center gap-[6px]">
-                        <span className="text-[84px] font-black tabular-nums tracking-tight leading-none">
-                          {currentBoard.priceHighlight}
-                        </span>
-                      </div>
-                      {currentBoard.priceUnit && (
-                        <span className="block text-[22px] font-black uppercase tracking-[0.08em] text-[#141210]/80 mt-[4px]">
-                          {currentBoard.priceUnit}
+                  {/* Bottom Hero Name + Big Price Tag */}
+                  <div className="absolute inset-x-[32px] bottom-[28px] flex items-end justify-between gap-[20px] mv-slide-in">
+                    <div className="min-w-0 flex-1">
+                      <h1 className="text-[58px] font-black tracking-tight text-white leading-[1.04] mb-[10px]">
+                        {currentScreen.hero.name}
+                      </h1>
+                      <p className="text-[23px] font-medium text-white/85 leading-[1.28] line-clamp-2">
+                        {currentScreen.hero.subtitle}
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 rounded-[22px] bg-[#FFD200] text-[#141210] px-[24px] py-[16px] shadow-[0_12px_34px_rgba(255,210,0,0.35)] border-[3px] border-white text-center">
+                      <span className="block text-[48px] font-black tabular-nums tracking-tight leading-none whitespace-nowrap">
+                        {currentScreen.hero.price}
+                      </span>
+                      {currentScreen.hero.priceUnit && (
+                        <span className="block text-[18px] font-black uppercase tracking-[0.08em] text-[#141210]/80 mt-[4px]">
+                          {currentScreen.hero.priceUnit}
                         </span>
                       )}
                     </div>
-                  )}
-                </div>
-              </div>
-
-              {/* RIGHT 5 COLUMNS: Structured QSR Menu Price Rail (4m Readable) */}
-              <div className="col-span-5 rounded-[34px] bg-[#131318] border-[2px] border-white/12 p-[42px] flex flex-col justify-between shadow-[0_20px_60px_rgba(0,0,0,0.55)] mv-slide-in">
-                <div>
-                  {/* Rail Header */}
-                  <div className="pb-[24px] border-b-[2px] border-[#E5B53B]/35 mb-[28px]">
-                    <div className="w-[64px] h-[5px] rounded-full mv-tricolor-bar mb-[16px]" />
-                    <h2 className="text-[46px] font-black tracking-tight text-white uppercase leading-none">
-                      {currentBoard.railTitle}
-                    </h2>
-                    {currentBoard.railSubtitle && (
-                      <p className="text-[22px] font-semibold text-[#B5AEA6] mt-[10px]">
-                        {currentBoard.railSubtitle}
-                      </p>
-                    )}
                   </div>
+                </div>
+              )}
 
-                  {/* Real Verified Menu Items + Big Gold Prices */}
-                  <div className="space-y-[26px]">
-                    {(currentBoard.railItems ?? []).map((item) => (
-                      <div
-                        key={item.name}
-                        className="flex items-center justify-between gap-[20px] pb-[22px] border-b border-white/10 last:border-b-0 last:pb-0"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-[12px]">
-                            <p className="text-[32px] font-extrabold text-white leading-tight truncate">
-                              {item.name}
-                            </p>
-                            {item.badge && (
-                              <span className="px-[10px] py-[4px] rounded-[8px] bg-[#CE1126] text-white text-[15px] font-black uppercase tracking-wider shrink-0">
-                                {item.badge}
-                              </span>
-                            )}
-                          </div>
-                          {item.detail && (
-                            <p className="text-[20px] font-medium text-[#A8A29E] mt-[6px] truncate">
-                              {item.detail}
-                            </p>
-                          )}
-                        </div>
+              {/* RIGHT 6 COLUMNS: 3 Real Photo Product Cards + Prominent Promo / 2x1 Card (Mathematically locked to 782px) */}
+              <div className="col-span-6 h-full min-h-0 flex flex-col gap-[16px] mv-slide-in overflow-hidden">
+                {/* 3 Equal-Height Visual Product Cards with Real Photos */}
+                <div className="flex-1 min-h-0 grid grid-rows-3 gap-[14px]">
+                  {(currentScreen.products ?? []).map((item) => (
+                    <div
+                      key={item.name}
+                      className="h-full min-h-0 rounded-[24px] bg-white border border-stone-200/90 shadow-[0_8px_24px_-10px_rgba(20,18,16,0.09)] p-[14px] flex items-center gap-[20px] overflow-hidden"
+                    >
+                      {/* Real Dish Thumbnail */}
+                      <div className="relative w-[176px] h-full rounded-[16px] overflow-hidden bg-stone-100 shrink-0">
+                        <img
+                          src={`/images/mi-valle/${item.imageFile}`}
+                          alt={item.name}
+                          loading="eager"
+                          className="w-full h-full object-cover object-center"
+                        />
+                        {item.recommended && (
+                          <span className="absolute top-[8px] left-[8px] inline-flex items-center gap-[5px] px-[10px] py-[4px] rounded-full bg-[#CE1126] text-white text-[12px] font-black uppercase tracking-wider shadow-sm">
+                            <Star className="w-[11px] h-[11px] text-[#FFD200] fill-[#FFD200]" />
+                            <span>Top</span>
+                          </span>
+                        )}
+                      </div>
 
-                        <div className="shrink-0 px-[20px] py-[10px] rounded-[16px] bg-[#1D1D24] border border-[#E5B53B]/45">
-                          <span className="text-[38px] font-black text-[#FFD200] tabular-nums leading-none">
+                      {/* Product Info */}
+                      <div className="min-w-0 flex-1">
+                        <h2 className="text-[28px] font-black tracking-tight text-[#141210] leading-tight truncate mb-[4px]">
+                          {item.name}
+                        </h2>
+                        {item.recommended && (
+                          <span className="inline-flex items-center gap-[5px] px-[10px] py-[2px] rounded-md bg-amber-100 text-[#9A6700] text-[13px] font-extrabold uppercase tracking-wider mb-[5px]">
+                            ★ Recomendado de la casa
+                          </span>
+                        )}
+                        <p className="text-[19px] font-medium text-stone-500 leading-snug line-clamp-2">
+                          {item.detail}
+                        </p>
+                      </div>
+
+                      {/* Price Pill */}
+                      <div className="shrink-0 text-right pl-[6px]">
+                        <div className="px-[20px] py-[12px] rounded-[16px] bg-[#FAF9F6] border border-stone-200">
+                          <span className="block text-[32px] font-black text-[#141210] tabular-nums leading-none whitespace-nowrap">
                             {item.price}
                           </span>
+                          {item.priceUnit && (
+                            <span className="block text-[14px] font-bold text-[#9A6700] mt-[3px]">
+                              {item.priceUnit}
+                            </span>
+                          )}
                         </div>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
 
-                {/* Bottom Rail Info Strip */}
-                <div className="pt-[24px] border-t border-white/10 flex items-center justify-between gap-[16px]">
-                  <span className="text-[20px] font-bold text-[#B5AEA6]">
-                    {MI_VALLE_BRAND.address}
-                  </span>
-                  <span className="text-[19px] font-extrabold text-[#E5B53B] shrink-0">
-                    {MI_VALLE_BRAND.demoBadge}
-                  </span>
-                </div>
+                {/* Dedicated High-Impact Promo / 2x1 Banner (Fixed 142px height, zero clipping) */}
+                {currentScreen.promo && (
+                  <div
+                    data-testid="tv-promo-banner"
+                    className="h-[142px] shrink-0 relative rounded-[24px] bg-[#141210] text-white px-[28px] py-[18px] overflow-hidden shadow-[0_14px_34px_-12px_rgba(20,18,16,0.35)] flex items-center justify-between gap-[20px]"
+                  >
+                    {/* Left Tricolor Accent Bar */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 w-[10px] mv-tricolor-bar"
+                    />
+
+                    <div className="min-w-0 flex-1 pl-[8px]">
+                      <div className="flex items-center gap-[12px] mb-[6px]">
+                        <span className="inline-flex items-center gap-[6px] px-[14px] py-[4px] rounded-full bg-[#FFD200] text-[#141210] text-[15px] font-black uppercase tracking-[0.12em]">
+                          <Flame className="w-[15px] h-[15px] fill-current" />
+                          <span>{currentScreen.promo.tag}</span>
+                        </span>
+                        <span className="text-[14px] font-semibold text-white/55">
+                          {currentScreen.promo.editableNote}
+                        </span>
+                      </div>
+                      <p className="text-[28px] font-black tracking-tight text-white leading-tight truncate">
+                        {currentScreen.promo.headline}
+                      </p>
+                      <p className="text-[18px] font-medium text-[#E5B53B] mt-[4px] truncate">
+                        {currentScreen.promo.subline}
+                      </p>
+                    </div>
+
+                    <Sparkles className="w-[34px] h-[34px] text-[#FFD200] shrink-0 opacity-90" />
+                  </div>
+                )}
               </div>
             </div>
           )}
 
-          {/* Bottom 3-Segment Digital Signage Progress Bar */}
-          <div className="absolute bottom-[18px] inset-x-[48px] z-30 flex items-center gap-[14px]">
-            {MI_VALLE_TV_BOARDS.map((board, idx) => {
-              const isPast = idx < activeSlide;
-              const isActive = idx === activeSlide;
-              return (
-                <div
-                  key={board.id}
-                  className="flex-1 h-[8px] rounded-full bg-white/15 overflow-hidden"
-                >
-                  {isPast ? (
-                    <div className="w-full h-full bg-[#FFD200] rounded-full" />
-                  ) : isActive ? (
+          {/* BOTTOM VISUAL TIMELINE RAIL: ANTERIOR · EN PANTALLA · A CONTINUACIÓN */}
+          <div
+            data-testid="tv-prev-next-rail"
+            className="absolute bottom-0 inset-x-0 h-[118px] z-20 px-[52px] bg-white border-t border-stone-200/90 flex items-center justify-between gap-[28px]"
+          >
+            {/* PREVIOUS CATEGORY PREVIEW */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                jumpToSlide(prevIndex, true);
+              }}
+              data-testid="tv-rail-prev"
+              className="w-[460px] flex items-center gap-[16px] p-[12px] rounded-[20px] bg-[#FAF9F6] border border-stone-200/80 opacity-70 hover:opacity-100 transition-opacity text-left cursor-pointer shrink-0"
+            >
+              <img
+                src={`/images/mi-valle/${prevScreen.previewImageFile}`}
+                alt={prevScreen.categoryTitle}
+                loading="eager"
+                className="w-[66px] h-[66px] rounded-[14px] object-cover shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <span className="block text-[14px] font-extrabold uppercase tracking-[0.14em] text-stone-400 leading-none">
+                  ← Anterior
+                </span>
+                <p className="text-[22px] font-black text-stone-700 truncate mt-[4px] leading-tight">
+                  {prevScreen.categoryTitle}
+                </p>
+                <p className="text-[15px] font-medium text-stone-400 truncate">
+                  {prevScreen.previewDishName}
+                </p>
+              </div>
+            </button>
+
+            {/* CENTER: ACTIVE SCREEN PROGRESS BAR */}
+            <div className="flex-1 flex flex-col items-center justify-center gap-[12px] min-w-0">
+              <div className="flex items-center gap-[12px]">
+                <span className="text-[18px] font-extrabold uppercase tracking-[0.16em] text-[#B47B09]">
+                  En pantalla
+                </span>
+                <span className="text-[22px] font-black text-[#141210]">
+                  {currentScreen.categoryTitle}
+                </span>
+                <span className="px-[12px] py-[3px] rounded-full bg-stone-100 text-[16px] font-extrabold text-stone-600 tabular-nums">
+                  {activeSlide + 1} / {totalSlides}
+                </span>
+              </div>
+
+              <div className="w-full max-w-[540px] flex items-center gap-[10px]">
+                {MI_VALLE_TV_SHOWCASE_SCREENS.map((screen, idx) => {
+                  const isPast = idx < activeSlide;
+                  const isActive = idx === activeSlide;
+                  return (
                     <div
-                      key={`bar-${activeSlide}-${cycleKey}`}
-                      className={`w-full h-full bg-[#FFD200] rounded-full mv-tv-progress-fill ${
-                        isPaused ? 'mv-paused' : ''
-                      }`}
-                    />
-                  ) : null}
-                </div>
-              );
-            })}
+                      key={screen.id}
+                      className="flex-1 h-[8px] rounded-full bg-stone-200 overflow-hidden"
+                    >
+                      {isPast ? (
+                        <div className="w-full h-full bg-[#141210] rounded-full" />
+                      ) : isActive ? (
+                        <div
+                          key={`bar-${activeSlide}-${cycleKey}`}
+                          className={`w-full h-full bg-[#D99B16] rounded-full mv-tv-progress-fill ${
+                            isPaused ? 'mv-paused' : ''
+                          }`}
+                        />
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* UP NEXT CATEGORY PREVIEW */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                jumpToSlide(nextIndex, true);
+              }}
+              data-testid="tv-rail-next"
+              className="w-[460px] flex items-center justify-between gap-[16px] p-[12px] pl-[20px] rounded-[20px] bg-[#141210] text-white hover:bg-[#23201C] transition-colors text-left cursor-pointer shrink-0 shadow-md"
+            >
+              <div className="min-w-0 flex-1">
+                <span className="block text-[14px] font-extrabold uppercase tracking-[0.14em] text-[#FFD200] leading-none">
+                  A continuación →
+                </span>
+                <p className="text-[22px] font-black text-white truncate mt-[4px] leading-tight">
+                  {nextScreen.categoryTitle}
+                </p>
+                <p className="text-[15px] font-medium text-white/65 truncate">
+                  {nextScreen.previewDishName}
+                </p>
+              </div>
+              <img
+                src={`/images/mi-valle/${nextScreen.previewImageFile}`}
+                alt={nextScreen.categoryTitle}
+                loading="eager"
+                className="w-[66px] h-[66px] rounded-[14px] object-cover border border-[#FFD200]/50 shrink-0"
+              />
+            </button>
           </div>
+
+          {/* ANIMATED MI VALLE LOGO TRANSITION BUMPER (Plays on every category switch!) */}
+          {showBumper && (
+            <div
+              key={`bumper-${bumperKey}`}
+              data-testid="tv-logo-bumper"
+              className="pointer-events-none absolute inset-0 z-40 flex flex-col items-center justify-center bg-[#FAF9F6] mv-bumper-curtain"
+              style={{
+                backgroundImage:
+                  'radial-gradient(50% 50% at 50% 48%, rgba(255,210,0,0.20) 0%, rgba(250,249,246,0) 75%)',
+              }}
+            >
+              <div className="absolute top-0 inset-x-0 h-[10px] mv-tricolor-bar" />
+              <div className="w-[240px] h-[240px] rounded-full bg-[#0B0B0D] border-[6px] border-[#E5B53B] p-[16px] shadow-[0_24px_70px_rgba(20,18,16,0.28)] flex items-center justify-center mv-bumper-logo">
+                <img
+                  src={`/images/mi-valle/${MI_VALLE_BRAND.logoFile}`}
+                  alt={MI_VALLE_BRAND.name}
+                  loading="eager"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div className="text-center mt-[34px] mv-bumper-text">
+                <p className="text-[24px] font-extrabold uppercase tracking-[0.22em] text-[#B47B09]">
+                  {MI_VALLE_BRAND.name}
+                </p>
+                <p className="text-[76px] font-black tracking-tight text-[#141210] leading-none mt-[10px]">
+                  {currentScreen.categoryTitle}
+                </p>
+              </div>
+              <div className="absolute bottom-0 inset-x-0 h-[10px] mv-tricolor-bar" />
+            </div>
+          )}
         </div>
       </div>
 
       {/* Discreet Auto-Hiding Touch HUD */}
       <div
         onClick={(event) => event.stopPropagation()}
-        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 transition-opacity duration-300 ${
-          hudVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-opacity duration-300 ${
+          hudVisible
+            ? 'opacity-100 pointer-events-auto'
+            : 'opacity-0 pointer-events-none'
         }`}
       >
-        <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-black/85 border border-white/20 shadow-2xl">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#141210]/92 border border-white/15 shadow-2xl">
           <Link
             href="/demo/mi-valle"
             data-testid="tv-back-menu"
@@ -513,8 +719,8 @@ export function MiValleTvClient() {
 
           <button
             type="button"
-            onClick={() => jumpToSlide(activeSlide - 1)}
-            aria-label="Bloque anterior"
+            onClick={() => jumpToSlide(activeSlide - 1, true)}
+            aria-label="Categoría anterior"
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -524,7 +730,7 @@ export function MiValleTvClient() {
             type="button"
             onClick={togglePause}
             aria-label={isPaused ? 'Reanudar bucle' : 'Pausar bucle'}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFD200] text-[#0B0B0D] text-xs font-black cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFD200] text-[#141210] text-xs font-black cursor-pointer"
           >
             {isPaused ? (
               <>
@@ -541,16 +747,12 @@ export function MiValleTvClient() {
 
           <button
             type="button"
-            onClick={() => jumpToSlide(activeSlide + 1)}
-            aria-label="Bloque siguiente"
+            onClick={() => jumpToSlide(activeSlide + 1, true)}
+            aria-label="Categoría siguiente"
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
-
-          <span className="px-2 text-[11px] font-bold text-white/75 tabular-nums">
-            {activeSlide + 1}/{totalSlides}
-          </span>
         </div>
       </div>
     </div>

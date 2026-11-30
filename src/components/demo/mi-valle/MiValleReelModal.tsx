@@ -51,7 +51,10 @@ export function MiValleReelModal({
   onNextCategory,
   onClose,
 }: MiValleReelModalProps) {
-  const safeInitial = Math.max(0, Math.min(initialIndex, Math.max(0, dishes.length - 1)));
+  const safeInitial = Math.max(
+    0,
+    Math.min(initialIndex, Math.max(0, dishes.length - 1))
+  );
   const [currentIndex, setCurrentIndex] = useState<number>(safeInitial);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [isInfoOpen, setIsInfoOpen] = useState<boolean>(false);
@@ -62,6 +65,11 @@ export function MiValleReelModal({
 
   const total = dishes.length;
   const currentDish = dishes[currentIndex] ?? dishes[0];
+  const prevIndex = total > 1 ? (currentIndex - 1 + total) % total : null;
+  const nextIndex = total > 1 ? (currentIndex + 1) % total : null;
+  const prevDish = prevIndex !== null ? dishes[prevIndex] : null;
+  const nextDish = nextIndex !== null ? dishes[nextIndex] : null;
+
   const isLastInCategory = currentIndex >= total - 1;
   const effectivelyPaused = isPaused || isInfoOpen;
 
@@ -74,6 +82,17 @@ export function MiValleReelModal({
     startedAtRef.current = Date.now();
     setStoryCycleKey((k) => k + 1);
   }, [dishes, safeInitial, categoryLabel]);
+
+  const jumpToIndex = useCallback(
+    (idx: number) => {
+      setIsInfoOpen(false);
+      remainingMsRef.current = STORY_DURATION_MS;
+      startedAtRef.current = Date.now();
+      setStoryCycleKey((k) => k + 1);
+      setCurrentIndex(((idx % total) + total) % total);
+    },
+    [total]
+  );
 
   const goPrev = useCallback(() => {
     setIsInfoOpen(false);
@@ -163,10 +182,46 @@ export function MiValleReelModal({
       aria-modal="true"
       aria-label={`Historias de ${categoryLabel}: ${currentDish.name}`}
       data-testid="reel-modal"
-      className="fixed inset-0 z-50 h-dvh w-screen overflow-hidden bg-[#0B0B0D] text-[#FAF7F2] select-none flex items-center justify-center"
+      className="fixed inset-0 z-50 h-dvh w-screen overflow-hidden bg-[#0B0B0D] text-[#FAF7F2] select-none flex items-center justify-center gap-6 px-0 md:px-6"
     >
-      {/* Centered vertical 9:16 frame on wide desktop, full-bleed on mobile */}
-      <div className="relative h-full w-full max-w-[460px] overflow-hidden bg-[#0B0B0D] sm:my-4 sm:h-[calc(100dvh-2rem)] sm:rounded-[32px] sm:border sm:border-white/15 sm:shadow-[0_24px_80px_rgba(0,0,0,0.75)]">
+      {/* DESKTOP LEFT PEEK CARD: Previous Dish Preview */}
+      {prevDish && (
+        <button
+          type="button"
+          onClick={goPrev}
+          aria-label={`Ver anterior: ${prevDish.name}`}
+          className="hidden md:flex relative w-[210px] h-[380px] rounded-[26px] overflow-hidden border border-white/15 bg-[#141418] opacity-55 hover:opacity-90 hover:scale-[1.02] transition-all cursor-pointer shrink-0 text-left focus:outline-none"
+        >
+          <img
+            src={`/images/mi-valle/${prevDish.imageFile}`}
+            alt={prevDish.name}
+            loading="eager"
+            className="w-full h-full object-cover object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(11,11,13,0.45) 0%, rgba(11,11,13,0.15) 40%, rgba(11,11,13,0.92) 100%)',
+            }}
+          />
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-[10px] font-extrabold uppercase tracking-wider text-white/80">
+            ← Anterior
+          </span>
+          <div className="absolute inset-x-3.5 bottom-3.5">
+            <p className="text-sm font-black text-white leading-tight line-clamp-2">
+              {prevDish.name}
+            </p>
+            <p className="text-xs font-extrabold text-[#FFD200] tabular-nums mt-1">
+              {prevDish.priceLabel}
+            </p>
+          </div>
+        </button>
+      )}
+
+      {/* CENTER ACTIVE 9:16 VERTICAL STORY FRAME */}
+      <div className="relative h-full w-full max-w-[440px] overflow-hidden bg-[#0B0B0D] sm:my-4 sm:h-[calc(100dvh-2rem)] sm:rounded-[32px] sm:border sm:border-white/15 sm:shadow-[0_24px_80px_rgba(0,0,0,0.75)] shrink-0">
         {/* Full-Bleed Animated Dish Media */}
         <div className="absolute inset-0 overflow-hidden bg-[#0B0B0D]">
           <img
@@ -185,14 +240,14 @@ export function MiValleReelModal({
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(11,11,13,0.82) 0%, rgba(11,11,13,0.14) 24%, rgba(11,11,13,0.08) 46%, rgba(11,11,13,0.78) 73%, rgba(11,11,13,0.97) 100%)',
+                'linear-gradient(180deg, rgba(11,11,13,0.82) 0%, rgba(11,11,13,0.14) 24%, rgba(11,11,13,0.08) 44%, rgba(11,11,13,0.80) 70%, rgba(11,11,13,0.98) 100%)',
             }}
           />
         </div>
 
         {/* Native Instagram Stories Tap Zones (Left = Prev, Center = Pause, Right = Next) */}
         {!isInfoOpen && (
-          <div className="absolute inset-x-0 top-24 bottom-52 z-10 grid grid-cols-12">
+          <div className="absolute inset-x-0 top-24 bottom-64 z-10 grid grid-cols-12">
             <button
               type="button"
               onClick={goPrev}
@@ -234,13 +289,7 @@ export function MiValleReelModal({
                 <button
                   key={dish.id}
                   type="button"
-                  onClick={() => {
-                    setIsInfoOpen(false);
-                    remainingMsRef.current = STORY_DURATION_MS;
-                    startedAtRef.current = Date.now();
-                    setStoryCycleKey((k) => k + 1);
-                    setCurrentIndex(idx);
-                  }}
+                  onClick={() => jumpToIndex(idx)}
                   aria-label={`Ir a ${dish.name}`}
                   className="flex-1 h-[3.5px] rounded-full overflow-hidden bg-white/25 cursor-pointer focus:outline-none"
                 >
@@ -349,35 +398,35 @@ export function MiValleReelModal({
           </div>
         )}
 
-        {/* Bottom Overlay: Dish Summary + "Ver info y opiniones ↑" Trigger */}
+        {/* Bottom Overlay: Dish Summary + Prev/Now/Next Thumbnail Preview Strip + Info Drawer Trigger */}
         <div
-          className="absolute inset-x-0 bottom-0 z-20 px-5 pt-6"
-          style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}
+          className="absolute inset-x-0 bottom-0 z-20 px-4 pt-6"
+          style={{ paddingBottom: 'max(18px, env(safe-area-inset-bottom))' }}
         >
           <div key={currentDish.id} className="mv-slide-in">
             {/* Badges Row */}
-            <div className="flex flex-wrap items-center gap-2 mb-2.5">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
               {currentDish.badge && (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#E5B53B] text-[#0B0B0D]">
-                  {currentDish.badge}
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider bg-[#FFD200] text-[#0B0B0D]">
+                  ★ {currentDish.badge}
                 </span>
               )}
-              {review && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/15 border border-white/20 text-[#FAF7F2]">
+              {review?.isDishSpecific && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-white/15 border border-white/20 text-[#FAF7F2]">
                   <Star className="w-3 h-3 text-[#FFD200] fill-[#FFD200]" />
-                  <span>{review.isDishSpecific ? 'Destacado en Google' : `${MI_VALLE_BRAND.googleRating} en Google`}</span>
+                  <span>Destacado en Google</span>
                 </span>
               )}
             </div>
 
             {/* Dish Name & Price */}
-            <div className="flex items-end justify-between gap-3 mb-2">
-              <h2 className="text-[26px] font-black tracking-tight text-white leading-[1.08] text-balance">
+            <div className="flex items-end justify-between gap-3 mb-1.5">
+              <h2 className="text-[24px] font-black tracking-tight text-white leading-[1.08] text-balance">
                 {currentDish.name}
               </h2>
               <div className="text-right shrink-0">
                 <div className="flex items-baseline justify-end gap-1">
-                  <span className="text-[24px] font-black text-[#FFD200] tabular-nums tracking-tight leading-none">
+                  <span className="text-[23px] font-black text-[#FFD200] tabular-nums tracking-tight leading-none">
                     {currentDish.priceLabel}
                   </span>
                   {currentDish.priceUnit && (
@@ -389,13 +438,85 @@ export function MiValleReelModal({
               </div>
             </div>
 
-            {/* Compact 2-Line Description */}
-            <p className="text-[13.5px] text-white/85 leading-snug line-clamp-2 mb-4">
+            {/* Compact Description */}
+            <p className="text-[13px] text-white/85 leading-snug line-clamp-2 mb-3">
               {currentDish.shortDescription}
             </p>
 
+            {/* VISUAL PREV / NOW / NEXT PREVIEW STRIP (Mobile + Desktop) */}
+            {total > 1 && prevDish && nextDish && (
+              <div
+                data-testid="story-preview-strip"
+                className="grid grid-cols-3 gap-1.5 mb-3"
+              >
+                {/* Previous Dish Preview */}
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  data-testid="story-strip-prev"
+                  className="flex items-center gap-2 p-1.5 rounded-xl bg-white/8 border border-white/10 text-left opacity-70 hover:opacity-100 active:scale-95 transition-all cursor-pointer min-w-0"
+                >
+                  <img
+                    src={`/images/mi-valle/${prevDish.imageFile}`}
+                    alt={prevDish.name}
+                    loading="eager"
+                    className="w-8 h-8 rounded-lg object-cover shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <span className="block text-[9px] font-bold uppercase tracking-wider text-white/55 leading-none">
+                      ← Anterior
+                    </span>
+                    <span className="block text-[10.5px] font-bold text-white/90 truncate mt-0.5">
+                      {prevDish.name}
+                    </span>
+                  </div>
+                </button>
+
+                {/* Active Dish Indicator */}
+                <div className="flex items-center gap-2 p-1.5 rounded-xl bg-white/18 border border-[#FFD200]/70 text-left min-w-0">
+                  <img
+                    src={`/images/mi-valle/${currentDish.imageFile}`}
+                    alt={currentDish.name}
+                    loading="eager"
+                    className="w-8 h-8 rounded-lg object-cover shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <span className="block text-[9px] font-extrabold uppercase tracking-wider text-[#FFD200] leading-none">
+                      Ahora
+                    </span>
+                    <span className="block text-[10.5px] font-extrabold text-white truncate mt-0.5">
+                      {currentDish.name}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Next Dish Preview */}
+                <button
+                  type="button"
+                  onClick={goNext}
+                  data-testid="story-strip-next"
+                  className="flex items-center gap-2 p-1.5 rounded-xl bg-white/12 border border-white/20 text-left hover:bg-white/20 active:scale-95 transition-all cursor-pointer min-w-0"
+                >
+                  <img
+                    src={`/images/mi-valle/${nextDish.imageFile}`}
+                    alt={nextDish.name}
+                    loading="eager"
+                    className="w-8 h-8 rounded-lg object-cover shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <span className="block text-[9px] font-bold uppercase tracking-wider text-[#F6D36B] leading-none">
+                      Sigue →
+                    </span>
+                    <span className="block text-[10.5px] font-bold text-white truncate mt-0.5">
+                      {nextDish.name}
+                    </span>
+                  </div>
+                </button>
+              </div>
+            )}
+
             {/* Bottom Action Bar: Info & Opinions Drawer Button + Next Category Pill */}
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setIsInfoOpen(true)}
@@ -412,10 +533,10 @@ export function MiValleReelModal({
                   type="button"
                   onClick={onNextCategory}
                   data-testid="story-next-category"
-                  className="inline-flex items-center gap-1 px-3.5 py-3 rounded-2xl bg-[#E5B53B]/20 border border-[#E5B53B]/50 text-[#F6D36B] font-extrabold text-xs hover:bg-[#E5B53B]/30 active:scale-95 transition-transform cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 px-3.5 py-3 rounded-2xl bg-[#E5B53B]/20 border border-[#E5B53B]/55 text-[#F6D36B] font-extrabold text-xs hover:bg-[#E5B53B]/30 active:scale-95 transition-transform cursor-pointer shrink-0 max-w-[140px]"
                 >
-                  <span>{nextCategoryLabel}</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <span className="truncate">{nextCategoryLabel}</span>
+                  <ChevronRight className="w-4 h-4 shrink-0" />
                 </button>
               )}
             </div>
@@ -520,7 +641,10 @@ export function MiValleReelModal({
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-extrabold text-emerald-800">
                       <Star className="w-3 h-3 fill-emerald-600 text-emerald-600" />
-                      <span>{MI_VALLE_BRAND.googleRating} Google ({MI_VALLE_BRAND.googleReviewsCount})</span>
+                      <span>
+                        {MI_VALLE_BRAND.googleRating} Google (
+                        {MI_VALLE_BRAND.googleReviewsCount})
+                      </span>
                     </span>
                   </div>
                   <p className="text-[13px] text-stone-800 italic leading-relaxed mb-2">
@@ -544,6 +668,42 @@ export function MiValleReelModal({
           </div>
         )}
       </div>
+
+      {/* DESKTOP RIGHT PEEK CARD: Next Dish Preview */}
+      {nextDish && (
+        <button
+          type="button"
+          onClick={goNext}
+          aria-label={`Ver siguiente: ${nextDish.name}`}
+          className="hidden md:flex relative w-[210px] h-[380px] rounded-[26px] overflow-hidden border border-[#FFD200]/35 bg-[#141418] opacity-75 hover:opacity-100 hover:scale-[1.02] transition-all cursor-pointer shrink-0 text-left focus:outline-none"
+        >
+          <img
+            src={`/images/mi-valle/${nextDish.imageFile}`}
+            alt={nextDish.name}
+            loading="eager"
+            className="w-full h-full object-cover object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(11,11,13,0.45) 0%, rgba(11,11,13,0.15) 40%, rgba(11,11,13,0.92) 100%)',
+            }}
+          />
+          <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#FFD200] text-[10px] font-black uppercase tracking-wider text-[#0B0B0D]">
+            Siguiente →
+          </span>
+          <div className="absolute inset-x-3.5 bottom-3.5">
+            <p className="text-sm font-black text-white leading-tight line-clamp-2">
+              {nextDish.name}
+            </p>
+            <p className="text-xs font-extrabold text-[#FFD200] tabular-nums mt-1">
+              {nextDish.priceLabel}
+            </p>
+          </div>
+        </button>
+      )}
     </div>
   );
 }

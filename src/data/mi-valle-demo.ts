@@ -90,6 +90,41 @@ export interface MiValleTvBoard {
   railItems?: MiValleTvRailItem[];
 }
 
+export interface MiValleTvProductCard {
+  name: string;
+  price: string;
+  priceUnit?: string;
+  detail: string;
+  imageFile: string;
+  recommended?: boolean;
+}
+
+export interface MiValleTvPromo {
+  tag: string;
+  headline: string;
+  subline: string;
+  editableNote: string;
+}
+
+export interface MiValleTvShowcaseScreen {
+  id: string;
+  categoryTitle: string;
+  categorySubtitle: string;
+  previewImageFile: string;
+  previewDishName: string;
+  showQrFullScreen: boolean;
+  hero?: {
+    name: string;
+    subtitle: string;
+    price: string;
+    priceUnit?: string;
+    imageFile: string;
+    recommendedLabel: string;
+  };
+  products?: MiValleTvProductCard[];
+  promo?: MiValleTvPromo;
+}
+
 export const MI_VALLE_DEMO_URL = 'https://fluxo-gastro.vercel.app/demo/mi-valle';
 
 export const MI_VALLE_BRAND = {
@@ -523,5 +558,145 @@ export const MI_VALLE_TV_BOARDS: MiValleTvBoard[] = [
     subtitle: 'Mira todos los platos en Historias, ingredientes y opiniones reales desde tu móvil',
     imageFile: 'desayuno-colombiano.jpg',
     showQr: true,
+  },
+];
+
+export const MI_VALLE_TV_SHOWCASE_SCREENS: MiValleTvShowcaseScreen[] = [
+  {
+    id: 'tv-antojitos',
+    categoryTitle: 'Antojitos',
+    categorySubtitle: 'Recién hechos al momento',
+    previewImageFile: 'empanadas.jpg',
+    previewDishName: 'Empanadas Colombianas',
+    showQrFullScreen: false,
+    hero: {
+      name: 'Empanadas Colombianas',
+      subtitle: 'Crujiente masa de maíz amarillo servida con nuestro ají casero',
+      price: '2,00 €',
+      priceUnit: '/ ud.',
+      imageFile: 'empanadas.jpg',
+      recommendedLabel: 'RECOMENDADO',
+    },
+    products: [
+      {
+        name: 'Salchipapas Especiales',
+        price: '5,50 €',
+        detail: 'Plátano maduro, salsas de la casa y fosforito',
+        imageFile: 'salchipapas.jpg',
+        recommended: true,
+      },
+      {
+        name: 'Plátano Maduro Relleno',
+        price: '4,10 €',
+        detail: 'Carne desmechada y lluvia de queso fundido',
+        imageFile: 'platano-relleno.jpg',
+      },
+      {
+        name: 'Papas Rellenas',
+        price: '2,30 €',
+        priceUnit: '/ ud.',
+        detail: 'Doradas al punto · Dedos de queso 1,20 €',
+        imageFile: 'papas-rellenas-bebidas.jpg',
+      },
+    ],
+    promo: {
+      tag: 'PROMO 2x1',
+      headline: '2x1 en Jugos Naturales · Tardes en barra',
+      subline: 'Mora, lulo, maracuyá, guanábana, fresa o mango',
+      editableNote: 'Promo editable en 1 clic',
+    },
+  },
+  {
+    id: 'tv-compartir-almuerzos',
+    categoryTitle: 'Para Compartir y Almuerzos',
+    categorySubtitle: 'Cocina colombiana casera',
+    previewImageFile: 'salchipapas.jpg',
+    previewDishName: 'Salchipapas y Chicharrón',
+    showQrFullScreen: false,
+    hero: {
+      name: 'Salchipapas Especiales',
+      subtitle: 'Patatas, salchichas, plátano maduro, salsas caseras y papitas fosforito',
+      price: '5,50 €',
+      imageFile: 'salchipapas.jpg',
+      recommendedLabel: 'RECOMENDADO',
+    },
+    products: [
+      {
+        name: 'Chicharrón con Patacones',
+        price: 'En barra',
+        detail: 'Crujiente al momento con plátano verde y limón',
+        imageFile: 'chicharron-patacones.jpg',
+        recommended: true,
+      },
+      {
+        name: 'Sobrebarriga en Salsa Criolla',
+        price: 'En barra',
+        detail: 'Arroz blanco, papa guisada, plátano y aguacate',
+        imageFile: 'sobrebarriga.jpg',
+      },
+      {
+        name: 'Mojarra Frita con Frijoles',
+        price: 'En barra',
+        detail: 'Pescado entero crujiente, patacones y frijoles',
+        imageFile: 'mojarra-frita.jpg',
+      },
+    ],
+    promo: {
+      tag: 'EVENTOS',
+      headline: 'Celebra tu cumpleaños o reunión en Mi Valle',
+      subline: 'Pregunta en barra o reserva por WhatsApp · 606 598 921',
+      editableNote: 'Aviso editable en 1 clic',
+    },
+  },
+  {
+    id: 'tv-desayunos-bebidas',
+    categoryTitle: 'Desayunos y Bebidas',
+    categorySubtitle: 'Desde primera hora',
+    previewImageFile: 'desayuno-colombiano.jpg',
+    previewDishName: 'Desayuno Colombiano',
+    showQrFullScreen: false,
+    hero: {
+      name: 'Desayuno Colombiano',
+      subtitle: 'Arepas asadas, huevos pericos o chorizo, queso fresco y chocolate caliente',
+      price: 'Desde 1,50 €',
+      imageFile: 'desayuno-colombiano.jpg',
+      recommendedLabel: 'RECOMENDADO',
+    },
+    products: [
+      {
+        name: 'Jugos Naturales en Leche o Agua',
+        price: 'En barra',
+        detail: 'Mora · Lulo · Maracuyá · Guanábana · Mango',
+        imageFile: 'jugo-natural.jpg',
+        recommended: true,
+      },
+      {
+        name: 'Café, Pandebono y Buñuelos',
+        price: '1,50 €',
+        priceUnit: '/ ud.',
+        detail: 'Café 1,50 € · Chocolate con queso 4,50 €',
+        imageFile: 'empanadas.jpg',
+      },
+      {
+        name: 'Zumo de Naranja Natural',
+        price: '1,80 €',
+        detail: 'Recién exprimido · Grande 4,20 €',
+        imageFile: 'papas-rellenas-bebidas.jpg',
+      },
+    ],
+    promo: {
+      tag: 'COMBO MAÑANA',
+      headline: 'Empieza el día: Café recién molido + Pandebono',
+      subline: 'Chocolate con queso 4,50 € · Agua panela con queso 4,50 €',
+      editableNote: 'Promo editable en 1 clic',
+    },
+  },
+  {
+    id: 'tv-carta-qr',
+    categoryTitle: 'Carta Digital QR',
+    categorySubtitle: 'Todos los platos en tu móvil',
+    previewImageFile: 'platano-relleno.jpg',
+    previewDishName: 'Escanea la Carta QR',
+    showQrFullScreen: true,
   },
 ];
