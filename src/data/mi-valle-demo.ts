@@ -48,6 +48,15 @@ export interface MiValleStoryHighlight {
   coverImageFile: string;
 }
 
+export interface MiValleCategoryTile {
+  id: string;
+  label: string;
+  subtitle: string;
+  coverImageFile: string;
+  motionPreset: MiValleMotionPreset;
+  dishIds: string[];
+}
+
 export interface MiValleTvSlide {
   id: string;
   eyebrow: string;
@@ -150,6 +159,65 @@ export const MI_VALLE_STORY_HIGHLIGHTS: MiValleStoryHighlight[] = [
     shortLabel: 'Bebidas',
     tagline: 'Jugos tropicales y refrescos colombianos',
     coverImageFile: 'jugo-natural.jpg',
+  },
+];
+
+export const MI_VALLE_CATEGORY_TILES: MiValleCategoryTile[] = [
+  {
+    id: 'estrella',
+    label: 'Estrella de la Casa',
+    subtitle: 'Los más pedidos',
+    coverImageFile: 'empanadas.jpg',
+    motionPreset: 'zoom-in',
+    dishIds: [
+      'empanadas-colombianas',
+      'salchipapas-especiales',
+      'platano-maduro-relleno',
+    ],
+  },
+  {
+    id: 'desayunos',
+    label: 'Desayunos',
+    subtitle: 'Arepas, café y chocolate',
+    coverImageFile: 'desayuno-colombiano.jpg',
+    motionPreset: 'pan-right',
+    dishIds: ['desayuno-colombiano'],
+  },
+  {
+    id: 'antojitos',
+    label: 'Antojitos',
+    subtitle: 'Empanadas y rellenos',
+    coverImageFile: 'platano-relleno.jpg',
+    motionPreset: 'drift-up',
+    dishIds: [
+      'empanadas-colombianas',
+      'platano-maduro-relleno',
+      'papas-rellenas-antojitos',
+    ],
+  },
+  {
+    id: 'picoteo',
+    label: 'Para Compartir',
+    subtitle: 'Salchipapas y chicharrón',
+    coverImageFile: 'salchipapas.jpg',
+    motionPreset: 'zoom-in',
+    dishIds: ['salchipapas-especiales', 'chicharron-patacones'],
+  },
+  {
+    id: 'almuerzos',
+    label: 'Almuerzos',
+    subtitle: 'Cocina colombiana casera',
+    coverImageFile: 'sobrebarriga.jpg',
+    motionPreset: 'pan-right',
+    dishIds: ['sobrebarriga-salsa-criolla', 'mojarra-frita-frijoles'],
+  },
+  {
+    id: 'bebidas',
+    label: 'Jugos y Bebidas',
+    subtitle: 'Fruta tropical y Colombia',
+    coverImageFile: 'jugo-natural.jpg',
+    motionPreset: 'drift-up',
+    dishIds: ['jugos-naturales', 'papas-rellenas-antojitos'],
   },
 ];
 
