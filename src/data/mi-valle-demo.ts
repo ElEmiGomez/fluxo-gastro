@@ -125,6 +125,15 @@ export interface MiValleTvShowcaseScreen {
   promo?: MiValleTvPromo;
 }
 
+export interface MiValleTvStoryCategory {
+  id: string;
+  title: string;
+  subtitle: string;
+  dishIds: string[];
+  recommendedDishIds: string[];
+  promo: MiValleTvPromo;
+}
+
 export const MI_VALLE_DEMO_URL = 'https://fluxo-gastro.vercel.app/demo/mi-valle';
 
 export const MI_VALLE_BRAND = {
@@ -698,5 +707,72 @@ export const MI_VALLE_TV_SHOWCASE_SCREENS: MiValleTvShowcaseScreen[] = [
     previewImageFile: 'platano-relleno.jpg',
     previewDishName: 'Escanea la Carta QR',
     showQrFullScreen: true,
+  },
+];
+
+/**
+ * 4 clean zero-duplicate categories for TV 16:9 Stories mode (no QR, no repeat dishes).
+ * Uses the exact same 9 AI-enhanced dishes from MI_VALLE_MENU.
+ */
+export const MI_VALLE_TV_STORY_CATEGORIES: MiValleTvStoryCategory[] = [
+  {
+    id: 'tv-cat-antojitos',
+    title: 'Antojitos',
+    subtitle: 'Crujientes y recién hechos en barra',
+    dishIds: [
+      'empanadas-colombianas',
+      'platano-maduro-relleno',
+      'papas-rellenas-antojitos',
+    ],
+    recommendedDishIds: ['empanadas-colombianas', 'platano-maduro-relleno'],
+    promo: {
+      tag: 'PROMO 2x1',
+      headline: '2x1 en Jugos Naturales · Tardes en barra',
+      subline: 'Mora, lulo, maracuyá, guanábana, fresa o mango',
+      editableNote: 'Promo editable en 1 clic',
+    },
+  },
+  {
+    id: 'tv-cat-compartir',
+    title: 'Para Compartir',
+    subtitle: 'Raciones generosas al estilo colombiano',
+    dishIds: ['salchipapas-especiales', 'chicharron-patacones'],
+    recommendedDishIds: ['salchipapas-especiales', 'chicharron-patacones'],
+    promo: {
+      tag: 'EVENTOS',
+      headline: 'Celebra tu cumpleaños o reunión en Mi Valle',
+      subline: 'Pregunta en barra o reserva por WhatsApp · 606 598 921',
+      editableNote: 'Aviso editable en 1 clic',
+    },
+  },
+  {
+    id: 'tv-cat-desayunos-almuerzos',
+    title: 'Desayunos y Almuerzos',
+    subtitle: 'Cocina casera colombiana todo el día',
+    dishIds: [
+      'desayuno-colombiano',
+      'sobrebarriga-salsa-criolla',
+      'mojarra-frita-frijoles',
+    ],
+    recommendedDishIds: ['desayuno-colombiano'],
+    promo: {
+      tag: 'COMBO MAÑANA',
+      headline: 'Café recién molido + Pandebono recién horneado',
+      subline: 'Chocolate con queso 4,50 € · Agua panela con queso 4,50 €',
+      editableNote: 'Promo editable en 1 clic',
+    },
+  },
+  {
+    id: 'tv-cat-bebidas',
+    title: 'Jugos y Bebidas',
+    subtitle: 'Fruta tropical batida al instante',
+    dishIds: ['jugos-naturales'],
+    recommendedDishIds: ['jugos-naturales'],
+    promo: {
+      tag: 'PROMO 2x1',
+      headline: '2x1 en Jugos Naturales · En leche o en agua fría',
+      subline: 'Mora · Lulo · Maracuyá · Guanábana · Fresa · Mango',
+      editableNote: 'Promo editable en 1 clic',
+    },
   },
 ];
