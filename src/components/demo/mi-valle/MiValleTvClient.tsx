@@ -252,8 +252,21 @@ export function MiValleTvClient() {
             height: VIRTUAL_HEIGHT,
             transform: `scale(${scale})`,
           }}
-          className="relative shrink-0 origin-center overflow-hidden bg-[#FAF9F6] text-[#141210]"
+          className="relative shrink-0 origin-center overflow-hidden bg-[#EDE7DB] text-[#141210]"
         >
+          {/* Subtle Translucent Venue Backdrop + Editorial Depth Gradient */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          >
+            <img
+              src="/images/mi-valle/local-bg.jpg"
+              alt=""
+              loading="eager"
+              className="w-full h-full object-cover object-center opacity-[0.16] saturate-[0.85]"
+            />
+            <div className="absolute inset-0 mv-editorial-depth-bg" />
+          </div>
           {/* Top 6px Colombia Tricolor Stripe */}
           <div
             aria-hidden="true"
@@ -336,7 +349,7 @@ export function MiValleTvClient() {
             <div
               key={`${currentScreen.id}-${cycleKey}`}
               data-testid={`tv-slide-${activeSlide}`}
-              className="absolute inset-x-0 top-[132px] bottom-[118px] px-[64px] py-[44px] flex items-center justify-between gap-[64px] bg-[#FAF9F6]"
+              className="absolute inset-x-0 top-[132px] bottom-[118px] z-10 px-[64px] py-[44px] flex items-center justify-between gap-[64px]"
             >
               {/* Left Copy + Visual Dish Strip */}
               <div className="flex-1 min-w-0 mv-slide-in">
@@ -408,7 +421,7 @@ export function MiValleTvClient() {
             <div
               key={`${currentScreen.id}-${cycleKey}`}
               data-testid={`tv-slide-${activeSlide}`}
-              className="absolute inset-x-0 top-[132px] bottom-[118px] px-[52px] py-[24px] grid grid-cols-12 gap-[28px] bg-[#FAF9F6] overflow-hidden"
+              className="absolute inset-x-0 top-[132px] bottom-[118px] z-10 px-[52px] py-[24px] grid grid-cols-12 gap-[28px] overflow-hidden"
             >
               {/* LEFT 6 COLUMNS: Giant Featured Spotlight Photo Card with ★ RECOMENDADO Ribbon */}
               {currentScreen.hero && (
