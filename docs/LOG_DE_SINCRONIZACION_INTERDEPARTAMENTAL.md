@@ -6,6 +6,25 @@
 
 ## 🕒 Registro de Eventos y Actualizaciones
 
+### [2026-11-30 11:15] — Sincronización Program Data: Ingesta Prospección Santiago y Demo Comercial Mi Valle
+* **Departamentos Sincronizados:** Ingeniería & Producto / Program Data (Depto 4), Marketing & Ventas (Depto 2) y Organización General (Depto 1).
+* **Avances y Tareas Nuevas Registradas:**
+  1. **Ingesta Comercial Santiago de Compostela (28/11):**
+     - Ingestados 18 nuevos locales prioritarios con datos verificados de contacto, WhatsApp con prefijo +34, notas de dolor y expositor de reseñas a 300 DPI generado para Rojas Chang.
+     - Actualización de tarifa suelta del expositor de reseñas a 25 € en el CRM.
+  2. **Activación de Tarea 9 (Demo Comercial Interactiva + TV 16:9 — Mi Valle Café Bar):**
+     - Plan de ejecución agéntica (`docs/superpowers/plans/2026-11-30-mi-valle-video-demo.md`).
+     - Entregable A (`/demo/mi-valle`): Carta QR interactiva (viewport 390x844), datos reales de su carta física (`rg_menu.jpg` y `@mivallecafebar`), medallón oficial y vista vertical Reel/TikTok.
+     - Entregable B (`/demo/mi-valle/tv`): Escenario 16:9 escalado uniformemente con rotación cada 8s y QR de alta resolución hacia la demo.
+     - Respaldo Remotion v4: Renders MP4 a 60 FPS @ 120 BPM (`MiValle_TV_16x9_21s.mp4` y `MiValle_CartaQR_9x16.mp4`).
+* **Estado de Verificación Técnica:** `npx.cmd tsc --noEmit` pasando con 0 errores.
+* **Orden de Backlog Activo:**
+  - Tarea 2: Hacer Vídeo de Landing Page (Pendiente).
+  - Tarea 3: Accionar Plan de Marketing y Validación en Campo (Pendiente).
+  - Tarea 9: Demo Comercial Interactiva + TV 16:9 — Mi Valle Café Bar (`[⏳ EN CURSO]`).
+
+---
+
 ### [2026-11-27 13:35] — Sincronización Program Data y Diseño de Marca: Expositor NFC+QR y CRM 205 Locales
 * **Departamentos Sincronizados:** Diseño de Marca & UI (Depto 3), Ingeniería & Producto / Program Data (Depto 4), Marketing & Ventas (Depto 2) y Dirección General (Depto 1).
 * **Entregables Verificados e Integrados:**
