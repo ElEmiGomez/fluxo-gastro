@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowUpRight,
@@ -9,12 +9,14 @@ import {
   Phone,
   Play,
   Sparkles,
+  Star,
   Tv,
 } from 'lucide-react';
 import {
   MI_VALLE_BRAND,
   MI_VALLE_CATEGORIES,
   MI_VALLE_MENU,
+  MI_VALLE_STORY_HIGHLIGHTS,
   type MiValleCategoryId,
   type MiValleDish,
   type MiValleMotionPreset,
@@ -33,35 +35,30 @@ function getMotionClass(preset: MiValleMotionPreset): string {
   }
 }
 
-function getCategoryShortName(category: MiValleDish['category']): string {
+function getDishesByCategory(categoryId: MiValleCategoryId): MiValleDish[] {
+  if (categoryId === 'destacados') {
+    return MI_VALLE_MENU.filter((d) => d.featured);
+  }
+  return MI_VALLE_MENU.filter((d) => d.category === categoryId);
+}
+
+function getCategoryLabel(categoryId: MiValleCategoryId): string {
   return (
-    MI_VALLE_CATEGORIES.find((cat) => cat.id === category)?.label ?? 'Carta'
+    MI_VALLE_CATEGORIES.find((c) => c.id === categoryId)?.label ?? 'Carta'
   );
 }
 
 export function MiValleMenuClient() {
   const [activeCategory, setActiveCategory] =
     useState<MiValleCategoryId>('destacados');
-  const [reelState, setReelState] = useState<{
+
+  const [storyState, setStoryState] = useState<{
+    categoryId: MiValleCategoryId;
     dishes: MiValleDish[];
     index: number;
   } | null>(null);
 
-  const featuredDishes = useMemo(
-    () => MI_VALLE_MENU.filter((dish) => dish.featured),
-    []
-  );
-
-  const otherDishes = useMemo(
-    () => MI_VALLE_MENU.filter((dish) => !dish.featured),
-    []
-  );
-
-  const allOrderedDishes = useMemo(
-    () => [...featuredDishes, ...otherDishes],
-    [featuredDishes, otherDishes]
-  );
-
+  const featuredDishes = useMemo(() => getDishesByCategory('destacados'), []);
   const heroDish = featuredDishes[0] ?? MI_VALLE_MENU[0];
 
   const categoryCounts = useMemo<Record<MiValleCategoryId, number>>(
@@ -76,260 +73,266 @@ export function MiValleMenuClient() {
     [featuredDishes.length]
   );
 
-  const filteredCategoryDishes = useMemo(() => {
-    if (activeCategory === 'destacados') return featuredDishes;
-    return MI_VALLE_MENU.filter((dish) => dish.category === activeCategory);
+  const displayedDishes = useMemo(() => {
+    if (activeCategory === 'destacados') {
+      // Destacados first, then the remaining items so the whole catalog is effortless to browse
+      return [
+        ...featuredDishes,
+        ...MI_VALLE_MENU.filter((dish) => !dish.featured),
+      ];
+    }
+    return getDishesByCategory(activeCategory);
   }, [activeCategory, featuredDishes]);
 
-  const openReel = (dishes: MiValleDish[], index: number) => {
-    setReelState({ dishes, index });
-  };
+  const openCategoryStories = useCallback(
+    (categoryId: MiValleCategoryId, startIndex = 0) => {
+      const list = getDishesByCategory(categoryId);
+      if (list.length === 0) return;
+      setStoryState({
+        categoryId,
+        dishes: list,
+        index: Math.max(0, Math.min(startIndex, list.length - 1)),
+      });
+    },
+    []
+  );
 
-  const renderDishCard = (
-    dish: MiValleDish,
-    reelDishes: MiValleDish[],
-    reelIndex: number,
-    animatePhoto: boolean
-  ) => {
-    return (
-      <button
-        key={dish.id}
-        type="button"
-        onClick={() => openReel(reelDishes, reelIndex)}
-        data-testid={`dish-card-${dish.id}`}
-        className="w-full text-left rounded-[22px] overflow-hidden bg-[#141418] border border-white/10 hover:border-[#E5B53B]/45 active:scale-[0.985] transition-transform duration-150 shadow-[0_10px_30px_rgba(0,0,0,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B53B]"
-      >
-        {/* Appetizing Dish Photo */}
-        <div className="relative w-full aspect-[16/10] overflow-hidden bg-[#1C1C22]">
-          <img
-            src={`/images/mi-valle/${dish.imageFile}`}
-            alt={dish.name}
-            loading="eager"
-            className={`w-full h-full object-cover object-center brightness-[1.03] saturate-[1.07] ${
-              animatePhoto ? getMotionClass(dish.motionPreset) : ''
-            }`}
-          />
+  const openDishStory = useCallback(
+    (dish: MiValleDish) => {
+      const targetCategory: MiValleCategoryId =
+        activeCategory === 'destacados' && dish.featured
+          ? 'destacados'
+          : dish.category;
+      const list = getDishesByCategory(targetCategory);
+      const idx = Math.max(
+        0,
+        list.findIndex((item) => item.id === dish.id)
+      );
+      setStoryState({
+        categoryId: targetCategory,
+        dishes: list,
+        index: idx,
+      });
+    },
+    [activeCategory]
+  );
 
-          {/* Subtle Editorial Vignette */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(11,11,13,0.42) 0%, rgba(11,11,13,0.02) 42%, rgba(11,11,13,0.68) 100%)',
-            }}
-          />
-
-          {/* Top Overlays: Dish Badge + Reel Chip */}
-          <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-            {dish.badge ? (
-              <span className="rounded-full bg-[#0B0B0D]/80 border border-[#E5B53B]/50 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-[#F6D36B]">
-                {dish.badge}
-              </span>
-            ) : (
-              <span className="rounded-full bg-[#0B0B0D]/75 border border-white/15 px-2.5 py-1 text-[10.5px] font-semibold text-[#D4CEC6]">
-                {getCategoryShortName(dish.category)}
-              </span>
-            )}
-
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#0B0B0D]/80 border border-white/20 px-2.5 py-1 text-[11px] font-bold text-[#FAF7F2]">
-              <Play className="w-3 h-3 fill-current text-[#F6D36B]" />
-              Reel
-            </span>
-          </div>
-        </div>
-
-        {/* Dish Details */}
-        <div className="p-4">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="text-[18px] font-extrabold leading-snug tracking-tight text-[#FAF7F2]">
-              {dish.name}
-            </h3>
-            <div className="shrink-0 text-right">
-              <span className="text-[18px] font-black leading-none tabular-nums text-[#F6D36B] whitespace-nowrap">
-                {dish.priceLabel}
-              </span>
-              {dish.priceUnit && (
-                <span className="ml-1 text-[12px] font-bold text-[#E5B53B]">
-                  {dish.priceUnit}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#C7C0B8] line-clamp-2">
-            {dish.shortDescription}
-          </p>
-
-          {dish.priceNote && (
-            <p className="mt-2.5 rounded-xl bg-[#1C1C22] border border-[#E5B53B]/20 px-3 py-1.5 text-[11.5px] font-medium text-[#E5B53B]">
-              {dish.priceNote}
-            </p>
-          )}
-
-          {dish.allergens.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              {dish.allergens.map((allergen) => (
-                <span
-                  key={allergen}
-                  className="rounded-full bg-[#1C1C22] border border-white/10 px-2.5 py-0.5 text-[10.5px] font-medium text-[#B5AEA6]"
-                >
-                  {allergen}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </button>
-    );
-  };
+  const nextCategoryInfo = useMemo(() => {
+    if (!storyState) return null;
+    const order = MI_VALLE_STORY_HIGHLIGHTS.map((h) => h.id);
+    const currIdx = order.indexOf(storyState.categoryId);
+    const nextIdx = (currIdx + 1) % order.length;
+    const nextId = order[nextIdx];
+    const nextHighlight = MI_VALLE_STORY_HIGHLIGHTS[nextIdx];
+    return {
+      id: nextId,
+      label: nextHighlight?.shortLabel ?? getCategoryLabel(nextId),
+    };
+  }, [storyState]);
 
   return (
-    <div className="min-h-dvh bg-[#0B0B0D] text-[#FAF7F2]">
-      {/* Sticky Top Header (zero backdrop-blur for 60fps iPhone Safari) */}
-      <header className="sticky top-0 z-30 bg-[#0B0B0D]/95 border-b border-white/10">
-        {/* Subtle Colombia Tricolor Accent Strip */}
-        <div className="h-[3px] w-full mv-tricolor-strip" />
+    <div className="min-h-dvh w-full bg-[#FAF9F6] text-[#141210]">
+      {/* Clean Edge-to-Edge Colombia Accent Hairline (Fluxo precision) */}
+      <div aria-hidden="true" className="w-full h-[3px] mv-tricolor-bar" />
 
-        <div className="max-w-[520px] mx-auto px-4 pt-2.5 pb-2.5">
-          <div className="flex items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5 min-w-0">
+      {/* Sticky Fluxo-Style Luminous Header adapted to Mi Valle */}
+      <header className="sticky top-0 z-40 bg-white/95 border-b border-stone-200/85 shadow-[0_2px_12px_rgba(20,18,16,0.04)]">
+        <div className="max-w-md mx-auto px-4 py-2.5 flex items-center justify-between gap-2.5">
+          {/* Brand Lockup */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-full bg-[#0B0B0D] border border-[#E5B53B]/70 flex items-center justify-center p-0.5 shrink-0 shadow-xs">
               <img
                 src={`/images/mi-valle/${MI_VALLE_BRAND.logoFile}`}
                 alt={MI_VALLE_BRAND.name}
                 loading="eager"
-                className="w-11 h-11 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.65)]"
+                className="w-full h-full object-contain"
               />
-              <div className="min-w-0">
-                <h1 className="text-[16px] font-black tracking-tight text-[#FAF7F2] leading-tight truncate">
-                  {MI_VALLE_BRAND.name}
-                </h1>
-                <p className="text-[11px] font-medium text-[#B5AEA6] leading-tight truncate mt-0.5">
-                  {MI_VALLE_BRAND.tagline}
-                </p>
-              </div>
             </div>
 
-            <Link
-              href="/demo/mi-valle/tv"
-              data-testid="header-tv-link"
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#1C1C22] border border-[#E5B53B]/50 px-3 py-1.5 text-[11.5px] font-extrabold text-[#F6D36B] hover:bg-[#E5B53B] hover:text-[#0B0B0D] transition-colors active:scale-95"
-            >
-              <Tv className="w-3.5 h-3.5" />
-              TV 16:9
-            </Link>
+            <div className="min-w-0">
+              <h1 className="text-[15px] font-black tracking-tight text-[#141210] truncate leading-tight">
+                {MI_VALLE_BRAND.name}
+              </h1>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#9A6700] bg-amber-50 px-1.5 py-0.5 rounded-md border border-amber-200/80 uppercase tracking-wide whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D99B16] mv-live-dot" />
+                  <span>Carta en Movimiento</span>
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#141418] border border-white/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#E5B53B]">
-              <Sparkles className="w-3 h-3" />
-              {MI_VALLE_BRAND.demoBadge}
-            </span>
-            <span className="text-[10.5px] font-medium text-[#9A938B] truncate">
-              {MI_VALLE_BRAND.city}
-            </span>
-          </div>
+          {/* Right Action: Subtle TV 16:9 Switch */}
+          <Link
+            href="/demo/mi-valle/tv"
+            data-testid="header-tv-link"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#141210] text-white text-xs font-extrabold tracking-tight hover:bg-[#26221E] active:scale-95 transition-transform shrink-0 shadow-xs"
+          >
+            <Tv className="w-3.5 h-3.5 text-[#FFD200]" />
+            <span>TV 16:9</span>
+          </Link>
         </div>
       </header>
 
-      {/* Main Mobile-First Catalog Container */}
-      <main className="max-w-[520px] mx-auto px-4 pt-4 pb-[max(32px,env(safe-area-inset-bottom))]">
-        {/* Hero en Movimiento */}
+      {/* Main Mobile-First Content Container */}
+      <main className="max-w-md mx-auto px-4 pt-4 pb-10 space-y-5">
+        {/* SECTION 1: Instagram Stories Highlights by Category */}
+        <section aria-label="Explora por Historias de Instagram">
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#B47B09]" />
+              <h2 className="text-xs font-extrabold uppercase tracking-[0.12em] text-stone-600">
+                Historias por categoría
+              </h2>
+            </div>
+            <span className="text-[11px] font-semibold text-stone-400">
+              Toca un aro
+            </span>
+          </div>
+
+          <div className="grid grid-cols-4 gap-2.5">
+            {MI_VALLE_STORY_HIGHLIGHTS.map((highlight) => {
+              const count = categoryCounts[highlight.id];
+              return (
+                <button
+                  key={highlight.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory(highlight.id);
+                    openCategoryStories(highlight.id, 0);
+                  }}
+                  data-testid={`story-ring-${highlight.id}`}
+                  className="flex flex-col items-center gap-1.5 group cursor-pointer focus:outline-none active:scale-95 transition-transform"
+                >
+                  <div className="relative w-[72px] h-[72px] rounded-full p-[3px] mv-story-ring shadow-[0_6px_16px_-6px_rgba(20,18,16,0.28)]">
+                    <div className="w-full h-full rounded-full bg-[#FAF9F6] p-[2.5px]">
+                      <div className="w-full h-full rounded-full overflow-hidden bg-stone-200">
+                        <img
+                          src={`/images/mi-valle/${highlight.coverImageFile}`}
+                          alt={highlight.label}
+                          loading="eager"
+                          className="w-full h-full object-cover object-center"
+                        />
+                      </div>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#141210] border-2 border-[#FAF9F6] text-[#FFD200] flex items-center justify-center shadow-xs"
+                    >
+                      <Play className="w-2.5 h-2.5 fill-current translate-x-[0.5px]" />
+                    </span>
+                  </div>
+
+                  <div className="text-center leading-tight">
+                    <p className="text-[11.5px] font-extrabold text-[#141210] truncate max-w-[78px]">
+                      {highlight.shortLabel}
+                    </p>
+                    <p className="text-[10px] font-semibold text-stone-400 tabular-nums">
+                      {count} {count === 1 ? 'plato' : 'platos'}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* SECTION 2: Hero Card in Motion */}
         <section aria-label="Plato estrella en movimiento">
           <button
             type="button"
-            onClick={() => openReel(allOrderedDishes, 0)}
+            onClick={() => openCategoryStories('destacados', 0)}
             data-testid="hero-reel-trigger"
-            aria-label="Abrir carta en movimiento en modo Reel"
-            className="relative block w-full h-[320px] sm:h-[348px] rounded-[24px] overflow-hidden border border-[#E5B53B]/35 bg-[#141418] text-left shadow-[0_20px_54px_rgba(0,0,0,0.62)] active:scale-[0.99] transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B53B]"
+            className="relative w-full text-left rounded-[24px] overflow-hidden bg-[#141210] shadow-[0_14px_34px_-12px_rgba(20,18,16,0.38)] active:scale-[0.985] transition-transform duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D99B16]"
           >
-            <img
-              src={`/images/mi-valle/${heroDish.imageFile}`}
-              alt={heroDish.name}
-              loading="eager"
-              className="absolute inset-0 w-full h-full object-cover object-center mv-ken-burns-zoom brightness-[1.04] saturate-[1.08]"
-            />
+            <div className="relative w-full h-[228px] overflow-hidden">
+              <img
+                src={`/images/mi-valle/${heroDish.imageFile}`}
+                alt={heroDish.name}
+                loading="eager"
+                className="w-full h-full object-cover object-center mv-ken-burns-zoom brightness-[1.03] saturate-[1.08]"
+              />
 
-            {/* Warm Cinema Vignette Gradient */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(11,11,13,0.72) 0%, rgba(11,11,13,0.14) 38%, rgba(11,11,13,0.62) 68%, rgba(11,11,13,0.96) 100%)',
-              }}
-            />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(11,11,13,0.48) 0%, rgba(11,11,13,0.14) 38%, rgba(11,11,13,0.88) 100%)',
+                }}
+              />
 
-            {/* Top Hero Pills */}
-            <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B0B0D]/80 border border-white/15 px-3 py-1 text-[10.5px] font-extrabold tracking-[0.12em] uppercase text-[#FAF7F2]">
-                <span className="w-2 h-2 rounded-full bg-[#E5B53B] mv-live-dot" />
-                EN MOVIMIENTO
-              </span>
-
-              <span className="rounded-full bg-[#E5B53B] px-3 py-1 text-[12px] font-black tabular-nums text-[#0B0B0D] shadow-md">
-                {heroDish.priceLabel}
-                {heroDish.priceUnit ? ` ${heroDish.priceUnit}` : ''}
-              </span>
-            </div>
-
-            {/* Bottom Hero Typography & Reel CTA */}
-            <div className="absolute bottom-4 left-4 right-4">
-              <p className="text-[10.5px] font-extrabold tracking-[0.14em] uppercase text-[#F6D36B]">
-                {heroDish.name} · Recién hechas
-              </p>
-              <h2 className="mt-1 text-[26px] sm:text-[29px] font-black leading-[1.08] tracking-tight text-[#FAF7F2]">
-                Sabor colombiano en movimiento
-              </h2>
-              <p className="mt-1 text-[12.5px] leading-snug text-[#DFD9D1] line-clamp-2">
-                Explora nuestros platos reales a pantalla completa tocando
-                cualquier tarjeta.
-              </p>
-
-              <div className="mt-3.5 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2] px-3.5 py-2 text-[12px] font-extrabold text-[#0B0B0D] shadow-md">
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  Abrir vista Reel
+              {/* Top Pills */}
+              <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 border border-white/15 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFD200] mv-live-dot" />
+                  <span>En movimiento</span>
                 </span>
-                <span className="text-[11px] font-semibold text-[#D4CEC6] tabular-nums">
-                  {MI_VALLE_MENU.length} platos reales
+
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFD200] text-[#141210] text-[11px] font-black tabular-nums shadow-sm">
+                  {heroDish.priceLabel}
+                  {heroDish.priceUnit ? ` ${heroDish.priceUnit}` : ''}
                 </span>
+              </div>
+
+              {/* Bottom Copy */}
+              <div className="absolute inset-x-4 bottom-4">
+                <p className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#F6D36B] mb-1">
+                  {MI_VALLE_BRAND.tagline}
+                </p>
+                <h2 className="text-[22px] font-black tracking-tight text-white leading-[1.1] mb-2.5">
+                  Descubre nuestra carta en Historias
+                </h2>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-[#141210] font-extrabold text-xs shadow-md">
+                    <Play className="w-3.5 h-3.5 fill-current text-[#B47B09]" />
+                    <span>Ver Historias Estrella</span>
+                  </span>
+
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-white/90">
+                    <Star className="w-3.5 h-3.5 text-[#FFD200] fill-[#FFD200]" />
+                    <span>
+                      {MI_VALLE_BRAND.googleRating} ({MI_VALLE_BRAND.googleReviewsCount})
+                    </span>
+                  </span>
+                </div>
               </div>
             </div>
           </button>
         </section>
 
-        {/* Category Pills */}
+        {/* SECTION 3: Category Filter Pills (Fluxo Style) */}
         <nav
-          aria-label="Categorías de la carta"
-          className="mt-5 -mx-4 px-4 overflow-x-auto no-scrollbar"
+          aria-label="Filtrar categorías de carta"
+          className="sticky top-[62px] z-30 -mx-4 px-4 py-2 bg-[#FAF9F6]/95 border-b border-stone-200/70"
         >
-          <div className="flex items-center gap-2 py-1 w-max">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
             {MI_VALLE_CATEGORIES.map((category) => {
               const isActive = activeCategory === category.id;
-              const count = categoryCounts[category.id];
               return (
                 <button
                   key={category.id}
                   type="button"
                   onClick={() => setActiveCategory(category.id)}
                   data-testid={`category-pill-${category.id}`}
-                  aria-pressed={isActive}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] transition-colors active:scale-95 ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer shrink-0 active:scale-95 ${
                     isActive
-                      ? 'bg-[#E5B53B] text-[#0B0B0D] font-extrabold shadow-[0_6px_18px_rgba(229,181,59,0.28)]'
-                      : 'bg-[#141418] text-[#D4CEC6] border border-white/10 font-semibold hover:border-[#E5B53B]/45'
+                      ? 'bg-[#141210] text-white shadow-xs'
+                      : 'bg-white text-stone-700 border border-stone-200/90 hover:border-stone-300'
                   }`}
                 >
+                  {isActive && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FFD200]" />
+                  )}
                   <span>{category.label}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10.5px] leading-none tabular-nums ${
+                    className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full tabular-nums ${
                       isActive
-                        ? 'bg-[#0B0B0D]/15 text-[#0B0B0D] font-black'
-                        : 'bg-white/10 text-[#B5AEA6]'
+                        ? 'bg-white/15 text-[#F6D36B]'
+                        : 'bg-stone-100 text-stone-500'
                     }`}
                   >
-                    {count}
+                    {categoryCounts[category.id]}
                   </span>
                 </button>
               );
@@ -337,162 +340,226 @@ export function MiValleMenuClient() {
           </div>
         </nav>
 
-        {/* Menu Sections */}
-        {activeCategory === 'destacados' ? (
-          <>
-            {/* Featured Animated Dishes */}
-            <section className="mt-5" aria-label="Platos destacados">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-[17px] font-extrabold tracking-tight text-[#FAF7F2]">
-                    Destacados en movimiento
-                  </h2>
-                  <p className="text-[12px] text-[#B5AEA6]">
-                    Los favoritos de Mi Valle · toca para ver en vertical
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-full bg-[#1C1C22] border border-[#E5B53B]/35 px-2.5 py-1 text-[10.5px] font-bold tabular-nums text-[#F6D36B]">
-                  {featuredDishes.length} platos
-                </span>
-              </div>
-
-              <div className="space-y-4">
-                {featuredDishes.map((dish, idx) =>
-                  renderDishCard(dish, allOrderedDishes, idx, true)
-                )}
-              </div>
-            </section>
-
-            {/* Full Catalog Discovery Section */}
-            <section className="mt-8" aria-label="Toda la carta">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-[17px] font-extrabold tracking-tight text-[#FAF7F2]">
-                    Toda la carta
-                  </h2>
-                  <p className="text-[12px] text-[#B5AEA6]">
-                    Antojitos, platos caseros y jugos naturales
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-full bg-[#141418] border border-white/10 px-2.5 py-1 text-[10.5px] font-semibold tabular-nums text-[#B5AEA6]">
-                  +{otherDishes.length} más
-                </span>
-              </div>
-
-              <div className="space-y-4">
-                {otherDishes.map((dish, idx) =>
-                  renderDishCard(
-                    dish,
-                    allOrderedDishes,
-                    featuredDishes.length + idx,
-                    false
-                  )
-                )}
-              </div>
-            </section>
-          </>
-        ) : (
-          <section
-            className="mt-5"
-            aria-label={
-              MI_VALLE_CATEGORIES.find((c) => c.id === activeCategory)?.label ??
-              'Categoría'
-            }
-          >
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-[17px] font-extrabold tracking-tight text-[#FAF7F2]">
-                {
-                  MI_VALLE_CATEGORIES.find((c) => c.id === activeCategory)
-                    ?.label
-                }
-              </h2>
-              <span className="shrink-0 rounded-full bg-[#141418] border border-white/10 px-2.5 py-1 text-[10.5px] font-semibold tabular-nums text-[#B5AEA6]">
-                {filteredCategoryDishes.length}{' '}
-                {filteredCategoryDishes.length === 1 ? 'plato' : 'platos'}
-              </span>
+        {/* SECTION 4: Fluxo 2-Column Catalog Grid */}
+        <section aria-label="Platos de la categoría">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="min-w-0">
+              <h3 className="text-base font-black tracking-tight text-[#141210] leading-tight">
+                {activeCategory === 'destacados'
+                  ? 'Carta Mi Valle'
+                  : getCategoryLabel(activeCategory)}
+              </h3>
+              <p className="text-[11.5px] text-stone-500 mt-0.5">
+                Toca cualquier plato para verlo en movimiento y opiniones
+              </p>
             </div>
 
-            <div className="space-y-4">
-              {filteredCategoryDishes.map((dish, idx) =>
-                renderDishCard(
-                  dish,
-                  filteredCategoryDishes,
-                  idx,
-                  dish.featured
-                )
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* Clean Local Footer */}
-        <footer className="mt-9 rounded-[24px] bg-[#141418] border border-white/10 overflow-hidden">
-          <div className="h-[3px] w-full mv-tricolor-strip" />
-
-          <div className="p-5">
-            <div className="flex items-center gap-3">
-              <img
-                src={`/images/mi-valle/${MI_VALLE_BRAND.logoFile}`}
-                alt={MI_VALLE_BRAND.name}
-                loading="eager"
-                className="w-12 h-12 object-contain shrink-0"
-              />
-              <div className="min-w-0">
-                <p className="text-[16px] font-black tracking-tight text-[#FAF7F2]">
-                  {MI_VALLE_BRAND.name}
-                </p>
-                <p className="text-[12px] font-medium text-[#E5B53B]">
-                  {MI_VALLE_BRAND.instagramHandle} · {MI_VALLE_BRAND.tagline}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4 space-y-2.5 text-[13px] text-[#D4CEC6]">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#E5B53B] shrink-0 mt-0.5" />
-                <span>{MI_VALLE_BRAND.address}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#E5B53B] shrink-0" />
-                <a
-                  href={`tel:${MI_VALLE_BRAND.phone.replace(/\s+/g, '')}`}
-                  className="font-semibold text-[#FAF7F2] hover:text-[#F6D36B] tabular-nums"
-                >
-                  {MI_VALLE_BRAND.phone}
-                </a>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-[#E5B53B] shrink-0" />
-                <span>{MI_VALLE_BRAND.hours}</span>
-              </div>
-            </div>
-
-            <Link
-              href="/demo/mi-valle/tv"
-              data-testid="footer-tv-link"
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E5B53B] px-4 py-3 text-[13.5px] font-black text-[#0B0B0D] hover:bg-[#F6D36B] transition-colors active:scale-[0.98]"
+            <button
+              type="button"
+              onClick={() => openCategoryStories(activeCategory, 0)}
+              data-testid="play-category-stories-btn"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200/90 text-[#9A6700] text-[11px] font-extrabold hover:bg-amber-100/80 active:scale-95 transition-transform cursor-pointer shrink-0"
             >
-              <Tv className="w-4 h-4" />
-              Ver Pantalla Promocional TV 16:9
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
+              <Play className="w-3 h-3 fill-current" />
+              <span>Historias</span>
+            </button>
+          </div>
 
-            <div className="mt-4 pt-3.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-[#9A938B]">
-              <span className="font-semibold text-[#E5B53B]">
-                {MI_VALLE_BRAND.demoBadge}
+          <div className="grid grid-cols-2 gap-3">
+            {displayedDishes.map((dish) => (
+              <button
+                key={dish.id}
+                type="button"
+                onClick={() => openDishStory(dish)}
+                data-testid={`dish-card-${dish.id}`}
+                className="text-left bg-white rounded-2xl border border-stone-200/85 overflow-hidden shadow-[0_4px_18px_-4px_rgba(20,18,16,0.06)] hover:shadow-[0_8px_24px_-6px_rgba(20,18,16,0.12)] active:scale-[0.985] transition-all flex flex-col justify-between cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D99B16]"
+              >
+                <div>
+                  {/* Photo Container */}
+                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-stone-100">
+                    <img
+                      src={`/images/mi-valle/${dish.imageFile}`}
+                      alt={dish.name}
+                      loading="eager"
+                      className={`w-full h-full object-cover object-center ${
+                        dish.featured ? getMotionClass(dish.motionPreset) : ''
+                      }`}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, rgba(11,11,13,0.28) 0%, rgba(11,11,13,0) 45%, rgba(11,11,13,0.32) 100%)',
+                      }}
+                    />
+
+                    {/* Subtle Story Play Badge */}
+                    <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/65 text-white text-[9.5px] font-extrabold">
+                      <Play className="w-2.5 h-2.5 fill-current text-[#FFD200]" />
+                      <span>Historia</span>
+                    </span>
+
+                    {dish.badge && (
+                      <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-[#FFD200] text-[#141210] text-[9.5px] font-black uppercase tracking-wide shadow-xs">
+                        {dish.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Fluxo-Style Card Body */}
+                  <div className="p-3 space-y-1.5">
+                    <h4 className="font-extrabold text-[#141210] text-[13px] leading-snug line-clamp-2">
+                      {dish.name}
+                    </h4>
+
+                    <p className="text-[11px] text-stone-500 leading-relaxed line-clamp-2">
+                      {dish.shortDescription}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Price + Review Indicator Footer inside Card */}
+                <div className="px-3 pb-3 pt-1 flex items-center justify-between gap-1.5 border-t border-stone-100 mt-1">
+                  <div className="flex items-baseline gap-0.5 min-w-0">
+                    <span className="font-black text-[13px] text-[#9A6700] tabular-nums truncate">
+                      {dish.priceLabel}
+                    </span>
+                    {dish.priceUnit && (
+                      <span className="text-[10px] font-bold text-stone-400">
+                        {dish.priceUnit}
+                      </span>
+                    )}
+                  </div>
+
+                  {dish.googleReview?.isDishSpecific && (
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-50 border border-amber-200/80 text-[9.5px] font-extrabold text-amber-900 shrink-0">
+                      <Star className="w-2.5 h-2.5 fill-[#D99B16] text-[#D99B16]" />
+                      <span>5,0</span>
+                    </span>
+                  )}
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* SECTION 5: Redesigned Clean Fluxo Footer Card (Fixes Foto 2!) */}
+        <footer
+          data-testid="mivalle-footer-card"
+          className="pt-2"
+        >
+          <div className="rounded-[26px] bg-white border border-stone-200/90 shadow-[0_10px_30px_-10px_rgba(20,18,16,0.08)] overflow-hidden">
+            {/* Clean Encapsulated Header with Tricolor Micro-Pill (No Corner Clipping!) */}
+            <div className="p-5 pb-4">
+              <div className="flex items-center justify-between gap-3 mb-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-2xl bg-[#0B0B0D] border border-[#E5B53B]/60 flex items-center justify-center p-1 shrink-0 shadow-xs">
+                    <img
+                      src={`/images/mi-valle/${MI_VALLE_BRAND.logoFile}`}
+                      alt={MI_VALLE_BRAND.name}
+                      loading="eager"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-black text-[#141210] truncate leading-tight">
+                      {MI_VALLE_BRAND.name}
+                    </p>
+                    <p className="text-xs font-semibold text-[#9A6700] truncate mt-0.5">
+                      {MI_VALLE_BRAND.instagramHandle} · {MI_VALLE_BRAND.tagline}
+                    </p>
+                    <div className="w-12 h-[3px] rounded-full mv-tricolor-bar mt-1.5" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Clean Structured Venue Info Grid */}
+              <div className="space-y-2 rounded-2xl bg-[#FAF9F6] border border-stone-200/75 p-3.5 text-xs text-stone-700 mb-4">
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#B47B09] shrink-0 mt-0.5" />
+                  <span className="font-medium leading-snug">
+                    {MI_VALLE_BRAND.address}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-stone-200/60">
+                  <a
+                    href={`tel:+34${MI_VALLE_BRAND.phone.replace(/\s+/g, '')}`}
+                    className="inline-flex items-center gap-2 font-extrabold text-[#141210] hover:text-[#B47B09] tabular-nums"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-[#B47B09] shrink-0" />
+                    <span>{MI_VALLE_BRAND.phone}</span>
+                  </a>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-stone-200 text-[10.5px] font-extrabold text-stone-800">
+                    <Star className="w-3 h-3 fill-[#D99B16] text-[#D99B16]" />
+                    <span>
+                      {MI_VALLE_BRAND.googleRating} ({MI_VALLE_BRAND.googleReviewsCount})
+                    </span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5 pt-1.5 border-t border-stone-200/60 text-stone-500">
+                  <Clock className="w-3.5 h-3.5 text-[#B47B09] shrink-0" />
+                  <span className="font-medium">{MI_VALLE_BRAND.hours}</span>
+                </div>
+              </div>
+
+              {/* Refined Fluxo Dark Action Button -> TV 16:9 */}
+              <Link
+                href="/demo/mi-valle/tv"
+                data-testid="footer-tv-link"
+                className="w-full inline-flex items-center justify-between px-4 py-3 rounded-2xl bg-[#141210] text-white hover:bg-[#23201C] active:scale-[0.985] transition-transform shadow-sm"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-xl bg-white/10 flex items-center justify-center">
+                    <Tv className="w-4 h-4 text-[#FFD200]" />
+                  </span>
+                  <span className="text-left">
+                    <span className="block text-xs font-extrabold leading-tight">
+                      Abrir Pantalla Promocional TV 16:9
+                    </span>
+                    <span className="block text-[10.5px] text-white/65 font-medium">
+                      Gira tu iPhone en horizontal para ver el modo barra
+                    </span>
+                  </span>
+                </span>
+                <ArrowUpRight className="w-4 h-4 text-[#FFD200] shrink-0" />
+              </Link>
+            </div>
+
+            {/* Official Inverted Fluxo Brand Signature Bar (White surface rule) */}
+            <div className="px-5 py-3 bg-[#FAF9F6] border-t border-stone-200/80 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <img
+                  src="/icon-inverted.svg"
+                  alt="Fluxo"
+                  loading="eager"
+                  className="w-5 h-5 rounded-md border border-slate-200 bg-white p-0.5 object-contain"
+                />
+                <span className="text-[11px] font-extrabold text-slate-800">
+                  {MI_VALLE_BRAND.demoBadge}
+                </span>
+              </div>
+              <span className="text-[10.5px] font-semibold text-stone-400">
+                Catálogo visual QR
               </span>
-              <span>Catálogo visual interactivo</span>
             </div>
           </div>
         </footer>
       </main>
 
-      {/* Vertical Reel / Stories Fullscreen Detail Modal */}
-      {reelState && (
+      {/* Instagram Stories Player Modal */}
+      {storyState && (
         <MiValleReelModal
-          dishes={reelState.dishes}
-          initialIndex={reelState.index}
-          onClose={() => setReelState(null)}
+          dishes={storyState.dishes}
+          initialIndex={storyState.index}
+          categoryLabel={getCategoryLabel(storyState.categoryId)}
+          nextCategoryLabel={nextCategoryInfo?.label}
+          onNextCategory={
+            nextCategoryInfo
+              ? () => openCategoryStories(nextCategoryInfo.id, 0)
+              : undefined
+          }
+          onClose={() => setStoryState(null)}
         />
       )}
     </div>

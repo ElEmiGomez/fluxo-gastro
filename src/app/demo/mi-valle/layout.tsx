@@ -4,10 +4,10 @@ import '@/components/demo/mi-valle/mi-valle-motion.css';
 export const metadata: Metadata = {
   title: 'Mi Valle Café Bar · Carta en Movimiento',
   description:
-    'Carta digital interactiva en movimiento y pantalla promocional de Mi Valle Café Bar · Comida colombiana a tu paladar en Santiago de Compostela.',
+    'Carta digital interactiva con Historias por categoría y pantalla promocional de Mi Valle Café Bar · Comida colombiana a tu paladar en Santiago de Compostela.',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     title: 'Mi Valle Café Bar',
   },
   openGraph: {
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0B0B0D',
+  themeColor: '#FAF9F6',
   viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
@@ -34,7 +34,7 @@ export default function MiValleDemoLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="min-h-dvh bg-[#0B0B0D] text-[#FAF7F2] selection:bg-[#E5B53B] selection:text-[#0B0B0D]">
+    <div className="min-h-dvh bg-[#FAF9F6] text-[#141210] selection:bg-[#E5B53B]/40 selection:text-[#141210]">
       {children}
     </div>
   );

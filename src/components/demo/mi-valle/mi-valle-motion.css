@@ -1,54 +1,51 @@
-/* ==========================================================================
-   Mi Valle Café Bar — GPU-Accelerated Motion Primitives (60fps iOS Safari)
-   Pure transform/opacity animations only. Zero layout thrashing, zero blur.
-   ========================================================================== */
+/* GPU-only motion presets for Mi Valle Café Bar (60fps mobile Safari safe, zero backdrop-blur) */
 
 @keyframes mvKenBurnsZoom {
   0% {
-    transform: translate3d(0%, 0%, 0) scale(1.02);
+    transform: translate3d(0, 0, 0) scale(1.01);
+  }
+  50% {
+    transform: translate3d(0, -1.2%, 0) scale(1.11);
   }
   100% {
-    transform: translate3d(-1.5%, -1.2%, 0) scale(1.11);
+    transform: translate3d(0, 0, 0) scale(1.01);
   }
 }
 
 @keyframes mvKenBurnsPan {
   0% {
-    transform: translate3d(-2.2%, 0.5%, 0) scale(1.08);
+    transform: translate3d(-1.8%, 0, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(1.8%, -0.8%, 0) scale(1.13);
   }
   100% {
-    transform: translate3d(2.2%, -0.8%, 0) scale(1.10);
+    transform: translate3d(-1.8%, 0, 0) scale(1.06);
   }
 }
 
 @keyframes mvKenBurnsDrift {
   0% {
-    transform: translate3d(0%, 2.0%, 0) scale(1.06);
+    transform: translate3d(0.8%, 1.6%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-0.8%, -1.6%, 0) scale(1.12);
   }
   100% {
-    transform: translate3d(0%, -2.0%, 0) scale(1.12);
+    transform: translate3d(0.8%, 1.6%, 0) scale(1.04);
   }
 }
 
-@keyframes mvKenBurnsTv {
+@keyframes mvTvSlideZoom {
   0% {
-    transform: translate3d(-12px, 0px, 0) scale(1.015);
+    transform: translate3d(-1.2%, 0, 0) scale(1.02);
   }
   100% {
-    transform: translate3d(12px, -6px, 0) scale(1.105);
+    transform: translate3d(1.2%, -0.6%, 0) scale(1.11);
   }
 }
 
-@keyframes mvKenBurnsReel {
-  0% {
-    transform: translate3d(0%, 0.8%, 0) scale(1.03);
-  }
-  100% {
-    transform: translate3d(-1.2%, -1.6%, 0) scale(1.12);
-  }
-}
-
-@keyframes mvProgressFill {
+@keyframes mvTvProgress {
   0% {
     transform: scaleX(0);
   }
@@ -57,7 +54,38 @@
   }
 }
 
-@keyframes mvLivePulse {
+@keyframes mvStoryProgress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes mvSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mvSheetUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mvPulseDot {
   0%,
   100% {
     opacity: 1;
@@ -69,68 +97,46 @@
   }
 }
 
-@keyframes mvFadeSlideUp {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes mvModalFadeIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 .mv-ken-burns-zoom {
-  animation: mvKenBurnsZoom 12s ease-in-out infinite alternate;
+  animation: mvKenBurnsZoom 13s ease-in-out infinite;
   will-change: transform;
-  backface-visibility: hidden;
 }
 
 .mv-ken-burns-pan {
-  animation: mvKenBurnsPan 14s ease-in-out infinite alternate;
+  animation: mvKenBurnsPan 14s ease-in-out infinite;
   will-change: transform;
-  backface-visibility: hidden;
 }
 
 .mv-ken-burns-drift {
-  animation: mvKenBurnsDrift 13s ease-in-out infinite alternate;
+  animation: mvKenBurnsDrift 13.5s ease-in-out infinite;
   will-change: transform;
-  backface-visibility: hidden;
 }
 
-.mv-ken-burns-tv {
-  animation: mvKenBurnsTv 8.4s ease-out forwards;
+.mv-tv-ken-burns {
+  animation: mvTvSlideZoom 8s linear forwards;
   will-change: transform;
-  backface-visibility: hidden;
 }
 
-.mv-ken-burns-reel {
-  animation: mvKenBurnsReel 9s ease-in-out infinite alternate;
-  will-change: transform;
-  backface-visibility: hidden;
-}
-
-.mv-tv-progress {
+.mv-tv-progress-fill {
   transform-origin: left center;
-  animation: mvProgressFill 8s linear forwards;
+  animation: mvTvProgress 8s linear forwards;
   will-change: transform;
 }
 
-.mv-reel-progress {
+.mv-story-progress-fill {
   transform-origin: left center;
-  animation: mvProgressFill 7s linear forwards;
+  animation: mvStoryProgress 6.5s linear forwards;
   will-change: transform;
+}
+
+.mv-slide-in {
+  animation: mvSlideIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.mv-sheet-up {
+  animation: mvSheetUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
 }
 
 .mv-paused {
@@ -138,41 +144,48 @@
 }
 
 .mv-live-dot {
-  animation: mvLivePulse 1.8s ease-in-out infinite;
-  will-change: transform, opacity;
+  animation: mvPulseDot 1.8s ease-in-out infinite;
 }
 
-.mv-slide-enter {
-  animation: mvFadeSlideUp 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-
-.mv-modal-enter {
-  animation: mvModalFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-
-.mv-tricolor-strip {
+/* Colombia tricolor thin accent stripe */
+.mv-tricolor-bar {
   background: linear-gradient(
     90deg,
-    #FFD200 0%,
-    #FFD200 49%,
-    #0038A8 51%,
-    #0038A8 74%,
-    #CE1126 76%,
-    #CE1126 100%
+    #ffd200 0%,
+    #ffd200 50%,
+    #0038a8 50%,
+    #0038a8 75%,
+    #ce1126 75%,
+    #ce1126 100%
   );
+}
+
+/* Instagram Story highlight ring fused with Mi Valle Colombia palette */
+.mv-story-ring {
+  background: conic-gradient(
+    from 210deg,
+    #ffd200 0deg 140deg,
+    #e5b53b 140deg 175deg,
+    #0038a8 175deg 255deg,
+    #ce1126 255deg 340deg,
+    #ffd200 340deg 360deg
+  );
+}
+
+/* Crisp QR scaling */
+.mv-qr-crisp {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: pixelated;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mv-ken-burns-zoom,
   .mv-ken-burns-pan,
   .mv-ken-burns-drift,
-  .mv-ken-burns-tv,
-  .mv-ken-burns-reel,
-  .mv-live-dot,
-  .mv-slide-enter,
-  .mv-modal-enter {
+  .mv-tv-ken-burns,
+  .mv-slide-in,
+  .mv-sheet-up,
+  .mv-live-dot {
     animation: none !important;
     transform: none !important;
   }

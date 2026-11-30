@@ -14,6 +14,14 @@ export interface MiValleCategory {
   label: string;
 }
 
+export interface MiValleGoogleReview {
+  author: string;
+  rating: number;
+  quote: string;
+  context: string;
+  isDishSpecific: boolean;
+}
+
 export interface MiValleDish {
   id: string;
   name: string;
@@ -25,9 +33,19 @@ export interface MiValleDish {
   priceUnit?: string;
   priceNote?: string;
   shortDescription: string;
+  ingredients: string[];
   badge?: string;
   allergens: string[];
   motionPreset: MiValleMotionPreset;
+  googleReview?: MiValleGoogleReview;
+}
+
+export interface MiValleStoryHighlight {
+  id: MiValleCategoryId;
+  label: string;
+  shortLabel: string;
+  tagline: string;
+  coverImageFile: string;
 }
 
 export interface MiValleTvSlide {
@@ -41,6 +59,28 @@ export interface MiValleTvSlide {
   showQr: boolean;
 }
 
+export interface MiValleTvRailItem {
+  name: string;
+  price: string;
+  detail?: string;
+  badge?: string;
+}
+
+export interface MiValleTvBoard {
+  id: string;
+  boardTag: string;
+  eyebrow: string;
+  headline: string;
+  subtitle: string;
+  priceHighlight?: string;
+  priceUnit?: string;
+  imageFile: string;
+  showQr: boolean;
+  railTitle?: string;
+  railSubtitle?: string;
+  railItems?: MiValleTvRailItem[];
+}
+
 export const MI_VALLE_DEMO_URL = 'https://fluxo-gastro.vercel.app/demo/mi-valle';
 
 export const MI_VALLE_BRAND = {
@@ -52,16 +92,21 @@ export const MI_VALLE_BRAND = {
   phone: '606 598 921',
   instagramHandle: '@mivallecafebar',
   hours: 'Jue–Mar 11:30–22:30 · Mié cerrado',
+  googleRating: '4,9',
+  googleReviewsCount: 40,
   logoFile: 'logo-mi-valle.png',
   qrFile: 'qr-carta-mi-valle.png',
   demoBadge: 'Demo interactiva · by Fluxo',
   palette: {
     bg: '#0B0B0D',
+    lightBg: '#FAF9F6',
     surface: '#141418',
     surfaceElevated: '#1C1C22',
     gold: '#E5B53B',
+    goldDark: '#B47B09',
     goldSoft: '#F6D36B',
     textPrimary: '#FAF7F2',
+    textDark: '#141210',
     textSecondary: '#B5AEA6',
     tricolorYellow: '#FFD200',
     tricolorBlue: '#0038A8',
@@ -77,6 +122,37 @@ export const MI_VALLE_CATEGORIES: MiValleCategory[] = [
   { id: 'bebidas', label: 'Bebidas' },
 ];
 
+export const MI_VALLE_STORY_HIGHLIGHTS: MiValleStoryHighlight[] = [
+  {
+    id: 'destacados',
+    label: 'Estrella',
+    shortLabel: 'Estrella',
+    tagline: 'Los 4 favoritos de Mi Valle',
+    coverImageFile: 'empanadas.jpg',
+  },
+  {
+    id: 'antojitos',
+    label: 'Antojitos',
+    shortLabel: 'Antojitos',
+    tagline: 'Recién hechos para picar en barra',
+    coverImageFile: 'salchipapas.jpg',
+  },
+  {
+    id: 'platos-desayunos',
+    label: 'Platos y Desayunos',
+    shortLabel: 'Platos',
+    tagline: 'Recetas caseras colombianas del día',
+    coverImageFile: 'desayuno-colombiano.jpg',
+  },
+  {
+    id: 'bebidas',
+    label: 'Bebidas',
+    shortLabel: 'Bebidas',
+    tagline: 'Jugos tropicales y refrescos colombianos',
+    coverImageFile: 'jugo-natural.jpg',
+  },
+];
+
 export const MI_VALLE_MENU: MiValleDish[] = [
   {
     id: 'empanadas-colombianas',
@@ -88,9 +164,17 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     priceUnit: '/ ud.',
     shortDescription:
       'Crujiente masa dorada de maíz rellena al estilo tradicional colombiano, servida siempre con nuestro ají casero.',
+    ingredients: ['Masa de maíz amarillo', 'Relleno tradicional guisado', 'Ají casero recién picado'],
     badge: 'Estrella de la casa',
     allergens: ['Consultar trazas en barra'],
     motionPreset: 'zoom-in',
+    googleReview: {
+      author: 'Jenny Q.',
+      rating: 5,
+      quote: 'Ni qué decir del jugo de lulo en leche, las empanadas y el pandebono. Ya tengo lugar favorito en Santiago.',
+      context: 'Reseña real en Google · 5/5',
+      isDishSpecific: true,
+    },
   },
   {
     id: 'salchipapas-especiales',
@@ -101,9 +185,17 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     priceLabel: '5,50 €',
     shortDescription:
       'Patatas fritas, salchichas, tajadas de plátano maduro, salsas de la casa y crujientes papitas fosforito.',
+    ingredients: ['Patatas fritas', 'Salchichas troceadas', 'Plátano maduro', 'Salsas de la casa', 'Papitas fosforito'],
     badge: 'Favorito en barra',
     allergens: ['Huevo', 'Mostaza', 'Lácteos'],
     motionPreset: 'pan-right',
+    googleReview: {
+      author: 'Reseña en Google',
+      rating: 5,
+      quote: 'Fenomenal. Unos aperitivos de muy buena calidad y preparación. De lo mejor en Santiago. Para repetir.',
+      context: 'Opinión verificada del local · 4,9★',
+      isDishSpecific: false,
+    },
   },
   {
     id: 'platano-maduro-relleno',
@@ -115,9 +207,17 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     priceNote: 'Ref. Aborrajado con Queso en carta',
     shortDescription:
       'Plátano maduro dulce caramelizado al punto, relleno generoso y lluvia de queso fundido al momento.',
+    ingredients: ['Plátano macho maduro', 'Carne desmechada jugosa', 'Queso rallado fundido'],
     badge: 'Recién horneado',
     allergens: ['Lácteos'],
     motionPreset: 'drift-up',
+    googleReview: {
+      author: 'Jose M.',
+      rating: 5,
+      quote: 'Lo recomiendo, excelente atención y muy buena comida colombiana.',
+      context: 'Opinión verificada del local · 4,9★',
+      isDishSpecific: false,
+    },
   },
   {
     id: 'desayuno-colombiano',
@@ -129,9 +229,17 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     priceNote: 'Café 1,50 € · Pandebono 1,50 € · Chocolate con queso 4,50 €',
     shortDescription:
       'Arepas recién asadas, huevos pericos o chorizo colombiano, queso fresco y chocolate caliente al estilo de casa.',
+    ingredients: ['Arepa de maíz asada', 'Huevos pericos o chorizo', 'Queso fresco', 'Chocolate caliente o café'],
     badge: 'Mañanas Mi Valle',
     allergens: ['Huevo', 'Lácteos'],
     motionPreset: 'zoom-in',
+    googleReview: {
+      author: 'Filipe Da Costa',
+      rating: 5,
+      quote: '¡Top! Recomiendo para desayunar. Comida 5/5, servicio 5/5 y ambiente 5/5.',
+      context: 'Reseña real en Google · Desayuno',
+      isDishSpecific: true,
+    },
   },
   {
     id: 'papas-rellenas-antojitos',
@@ -143,8 +251,16 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     priceUnit: '/ ud.',
     shortDescription:
       'Papas rellenas doradas y crujientes con ají casero, ideales para picar con una Pony Malta o Postobón bien fría.',
+    ingredients: ['Puré de patata especiado', 'Relleno tradicional', 'Rebozado crujiente dorado', 'Ají casero'],
     allergens: ['Gluten', 'Huevo'],
     motionPreset: 'pan-right',
+    googleReview: {
+      author: 'Reseña en Google',
+      rating: 5,
+      quote: 'Excelente calidad y preparación en todos los aperitivos. Atención muy esmerada.',
+      context: 'Opinión verificada del local · 4,9★',
+      isDishSpecific: false,
+    },
   },
   {
     id: 'chicharron-patacones',
@@ -155,8 +271,16 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     priceLabel: 'Precio en barra',
     shortDescription:
       'Chicharrón crujiente hecho al momento acompañado de patacones verdes dorados y toque de limón fresco.',
+    ingredients: ['Panceta de cerdo crujiente', 'Patacones de plátano verde', 'Limón fresco'],
     allergens: ['Sin alérgenos declarados'],
     motionPreset: 'drift-up',
+    googleReview: {
+      author: 'Jenny Q.',
+      rating: 5,
+      quote: 'Estaba todo riquísimo y encima me pusieron chicharrón, riquísimo.',
+      context: 'Reseña real en Google · 5/5',
+      isDishSpecific: true,
+    },
   },
   {
     id: 'sobrebarriga-salsa-criolla',
@@ -167,8 +291,16 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     priceLabel: 'Precio en barra',
     shortDescription:
       'Carne jugosa guisada a fuego lento con salsa criolla, arroz blanco, papa guisada, plátano maduro y aguacate.',
+    ingredients: ['Sobrebarriga guisada', 'Salsa criolla casera', 'Arroz blanco', 'Plátano maduro', 'Aguacate'],
     allergens: ['Sin alérgenos declarados'],
     motionPreset: 'zoom-in',
+    googleReview: {
+      author: 'Megan L.',
+      rating: 5,
+      quote: 'Personal súper amable y comida casera excelente, porciones generosas.',
+      context: 'Opinión verificada del local · 4,9★',
+      isDishSpecific: false,
+    },
   },
   {
     id: 'mojarra-frita-frijoles',
@@ -179,8 +311,16 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     priceLabel: 'Precio en barra',
     shortDescription:
       'Pescado entero dorado y crujiente acompañado de arroz, patacones, ensalada fresca y cazuela de frijoles caseros.',
+    ingredients: ['Mojarra entera frita', 'Cazuela de frijoles caseros', 'Arroz blanco', 'Patacones', 'Ensalada criolla'],
     allergens: ['Pescado'],
     motionPreset: 'pan-right',
+    googleReview: {
+      author: 'Jenny Q.',
+      rating: 5,
+      quote: 'Comí frijoles que me recordaron a los de mi abuela, estaba todo riquísimo.',
+      context: 'Reseña real en Google · 5/5',
+      isDishSpecific: true,
+    },
   },
   {
     id: 'jugos-naturales',
@@ -192,8 +332,16 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     priceNote: 'Mora · Lulo · Maracuyá · Guanábana · Fresa · Mango',
     shortDescription:
       'Batidos de fruta tropical colombiana preparados al instante, bien fríos en leche cremosa o agua natural.',
+    ingredients: ['Pulpa natural de fruta tropical', 'A elegir: en leche o en agua fría', 'Hielo recién batido'],
     allergens: ['Lácteos (opcional)'],
     motionPreset: 'drift-up',
+    googleReview: {
+      author: 'Jenny Q.',
+      rating: 5,
+      quote: 'Ni qué decir del jugo de lulo en leche, espectacular. Mi lugar favorito en Santiago.',
+      context: 'Reseña real en Google · 5/5',
+      isDishSpecific: true,
+    },
   },
 ];
 
@@ -222,6 +370,89 @@ export const MI_VALLE_TV_SLIDES: MiValleTvSlide[] = [
     eyebrow: 'MI VALLE CAFÉ BAR · SANTIAGO',
     headline: 'Escanea nuestra carta en movimiento',
     subtitle: 'Desayunos · Antojitos · Platos del día · Jugos naturales',
+    imageFile: 'desayuno-colombiano.jpg',
+    showQr: true,
+  },
+];
+
+export const MI_VALLE_TV_BOARDS: MiValleTvBoard[] = [
+  {
+    id: 'board-antojitos',
+    boardTag: 'ANTOJITOS RECIÉN HECHOS',
+    eyebrow: 'ESPECIALIDAD DE LA CASA',
+    headline: 'Empanadas Colombianas',
+    subtitle: 'Crujientes de maíz amarillo con nuestro ají casero',
+    priceHighlight: '2,00 €',
+    priceUnit: '/ ud.',
+    imageFile: 'empanadas.jpg',
+    showQr: false,
+    railTitle: 'EN BARRA HOY',
+    railSubtitle: 'Pídelos solos o para compartir · IVA incluido',
+    railItems: [
+      {
+        name: 'Salchipapas Especiales',
+        price: '5,50 €',
+        detail: 'Plátano maduro, salsas y fosforito',
+        badge: 'TOP',
+      },
+      {
+        name: 'Aborrajado con Queso',
+        price: '4,10 €',
+        detail: 'Plátano maduro dulce con queso fundido',
+      },
+      {
+        name: 'Papas Rellenas',
+        price: '2,30 €',
+        detail: 'Por unidad · con ají casero',
+      },
+      {
+        name: 'Dedos de Queso',
+        price: '1,20 €',
+        detail: 'Por unidad · crujientes al instante',
+      },
+    ],
+  },
+  {
+    id: 'board-salchipapas-desayunos',
+    boardTag: 'FAVORITOS Y DESAYUNOS',
+    eyebrow: 'EL FAVORITO EN BARRA',
+    headline: 'Salchipapas Especiales',
+    subtitle: 'Patatas, salchichas, plátano maduro, salsas y fosforito',
+    priceHighlight: '5,50 €',
+    imageFile: 'salchipapas.jpg',
+    showQr: false,
+    railTitle: 'DESAYUNOS Y CAFÉ',
+    railSubtitle: 'Desde primera hora · Sabor colombiano',
+    railItems: [
+      {
+        name: 'Café Solo o con Leche',
+        price: '1,50 €',
+        detail: 'Café doble 1,70 € · Capuccino 2,50 €',
+      },
+      {
+        name: 'Pandebono o Buñuelo',
+        price: '1,50 €',
+        detail: 'Por unidad · recién horneado',
+        badge: 'CASERO',
+      },
+      {
+        name: 'Chocolate con Queso',
+        price: '4,50 €',
+        detail: 'O Agua Panela con Queso 4,50 €',
+      },
+      {
+        name: 'Zumo de Naranja Natural',
+        price: '1,80 €',
+        detail: 'Pequeño · Grande 4,20 €',
+      },
+    ],
+  },
+  {
+    id: 'board-qr',
+    boardTag: 'CARTA DIGITAL EN MOVIMIENTO',
+    eyebrow: 'MI VALLE CAFÉ BAR · SANTIAGO',
+    headline: 'Escanea nuestra carta en movimiento',
+    subtitle: 'Mira todos los platos en Historias, ingredientes y opiniones reales desde tu móvil',
     imageFile: 'desayuno-colombiano.jpg',
     showQr: true,
   },
