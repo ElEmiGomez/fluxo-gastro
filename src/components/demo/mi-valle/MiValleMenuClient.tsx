@@ -112,7 +112,7 @@ export function MiValleMenuClient() {
                   onClick={() => setActiveTileIndex(idx)}
                   data-testid={`category-tile-${tile.id}`}
                   style={{ animationDelay: `${idx * 55}ms` }}
-                  className="mv-tile-enter group relative w-full aspect-[4/5] text-left rounded-[22px] overflow-hidden bg-[#141210] border border-white/70 shadow-[0_14px_32px_-12px_rgba(20,18,16,0.30)] hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-12px_rgba(20,18,16,0.38)] active:scale-[0.975] transition-all duration-300 ease-out cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D99B16]"
+                  className="mv-tile-enter group relative w-full aspect-square text-left rounded-[22px] overflow-hidden bg-[#141210] border border-white/70 shadow-[0_14px_32px_-12px_rgba(20,18,16,0.30)] hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-12px_rgba(20,18,16,0.38)] active:scale-[0.975] transition-all duration-300 ease-out cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D99B16]"
                 >
                   {/* Real Dish Photo with Silky GPU Motion */}
                   <img

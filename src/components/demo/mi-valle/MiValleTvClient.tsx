@@ -506,9 +506,16 @@ export function MiValleTvClient() {
                   >
                     <img
                       src={`/images/mi-valle/${dish.imageFile}`}
+                      alt=""
+                      aria-hidden="true"
+                      loading="eager"
+                      className="absolute inset-0 w-full h-full object-cover object-center scale-125 blur-2xl brightness-[0.55]"
+                    />
+                    <img
+                      src={`/images/mi-valle/${dish.imageFile}`}
                       alt={dish.name}
                       loading="eager"
-                      className="w-full h-full object-cover object-center"
+                      className="relative w-full h-full object-contain object-center"
                     />
                     <div
                       aria-hidden="true"
