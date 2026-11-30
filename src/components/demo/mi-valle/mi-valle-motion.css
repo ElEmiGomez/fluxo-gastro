@@ -235,7 +235,7 @@
 
 .mv-story-progress-fill {
   transform-origin: left center;
-  animation: mvStoryProgress 6.5s linear forwards;
+  animation: mvStoryProgress 5.5s linear forwards;
   will-change: transform;
 }
 

@@ -17,28 +17,16 @@ import {
 import {
   MI_VALLE_BRAND,
   type MiValleDish,
-  type MiValleMotionPreset,
 } from '@/data/mi-valle-demo';
+import { MiValleDishVideo } from './MiValleDishVideo';
 
-const STORY_DURATION_MS = 6500;
+const STORY_DURATION_MS = 5500;
 
 export interface MiValleReelModalProps {
   dishes: MiValleDish[];
   initialIndex: number;
   categoryLabel: string;
   onClose: () => void;
-}
-
-function getMotionClass(preset: MiValleMotionPreset): string {
-  switch (preset) {
-    case 'pan-right':
-      return 'mv-ken-burns-pan';
-    case 'drift-up':
-      return 'mv-ken-burns-drift';
-    case 'zoom-in':
-    default:
-      return 'mv-ken-burns-zoom';
-  }
 }
 
 export function MiValleReelModal({
@@ -246,28 +234,17 @@ export function MiValleReelModal({
                   : 'md:border md:border-white/15 md:shadow-2xl'
             }`}
           >
-            {/* Instagram-style framing: blurred fill backdrop + full uncropped dish photo */}
+            {/* Native 9:16 AI Culinary Video (Zero artificial zoom, instant photo poster, edge-to-edge Story framing) */}
             <div className="absolute inset-0 overflow-hidden bg-[#0B0B0D]">
-              <img
-                src={`/images/mi-valle/${dish.imageFile}`}
-                alt=""
-                aria-hidden="true"
-                loading="eager"
-                className="absolute inset-0 w-full h-full object-cover object-center scale-125 blur-2xl brightness-[0.55] saturate-[1.15]"
+              <MiValleDishVideo
+                videoFile={dish.videoFile}
+                posterFile={dish.imageFile}
+                alt={dish.name}
+                isActive={isActive}
+                isPaused={effectivelyPaused}
+                preload={isActive || isNext ? 'auto' : 'metadata'}
+                className="w-full h-full object-cover object-center"
               />
-
-              <div className="absolute inset-x-3 top-[11%] bottom-[31%] flex items-center justify-center">
-                <div className="relative max-w-full max-h-full overflow-hidden rounded-[22px] shadow-[0_22px_60px_rgba(0,0,0,0.6)]">
-                  <img
-                    src={`/images/mi-valle/${dish.imageFile}`}
-                    alt={dish.name}
-                    loading="eager"
-                    className={`block max-w-full max-h-[calc(100dvh*0.58)] md:max-h-[440px] w-auto h-auto object-contain ${
-                      isActive ? getMotionClass(dish.motionPreset) : ''
-                    } ${!isActive || effectivelyPaused ? 'mv-paused' : ''}`}
-                  />
-                </div>
-              </div>
 
               {/* Top & Bottom Editorial Readability Scrims */}
               <div
@@ -275,7 +252,7 @@ export function MiValleReelModal({
                 className="pointer-events-none absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(11,11,13,0.70) 0%, rgba(11,11,13,0) 16%, rgba(11,11,13,0) 62%, rgba(11,11,13,0.82) 80%, rgba(11,11,13,0.96) 100%)',
+                    'linear-gradient(180deg, rgba(11,11,13,0.72) 0%, rgba(11,11,13,0.06) 22%, rgba(11,11,13,0) 56%, rgba(11,11,13,0.76) 78%, rgba(11,11,13,0.96) 100%)',
                 }}
               />
             </div>

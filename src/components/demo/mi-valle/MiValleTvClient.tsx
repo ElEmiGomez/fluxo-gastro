@@ -25,8 +25,8 @@ import {
   MI_VALLE_MENU,
   MI_VALLE_TV_STORY_CATEGORIES,
   type MiValleDish,
-  type MiValleMotionPreset,
 } from '@/data/mi-valle-demo';
+import { MiValleDishVideo } from './MiValleDishVideo';
 
 const VIRTUAL_WIDTH = 1920;
 const VIRTUAL_HEIGHT = 1080;
@@ -43,18 +43,6 @@ function parseBoundedInt(raw: string | null, max: number): number {
 
 function parseBoolParam(raw: string | null): boolean {
   return raw === '1' || raw === 'true';
-}
-
-function getMotionClass(preset: MiValleMotionPreset): string {
-  switch (preset) {
-    case 'pan-right':
-      return 'mv-ken-burns-pan';
-    case 'drift-up':
-      return 'mv-ken-burns-drift';
-    case 'zoom-in':
-    default:
-      return 'mv-ken-burns-zoom';
-  }
 }
 
 export function MiValleTvClient() {
@@ -543,15 +531,16 @@ export function MiValleTvClient() {
 
                   {/* ACTIVE PROTAGONIST SPLIT LAYOUT (1276px x 736px) */}
                   <div className="w-full h-full grid grid-cols-12">
-                    {/* Left 55%: Full-Height AI-Enhanced Dish Photo in Smooth Motion */}
+                    {/* Left 58%: Full-Height Real AI Culinary Video (Zero artificial zoom, centered food action) */}
                     <div className="col-span-7 relative h-full overflow-hidden bg-[#141210]">
-                      <img
-                        src={`/images/mi-valle/${dish.imageFile}`}
+                      <MiValleDishVideo
+                        videoFile={dish.videoFile}
+                        posterFile={dish.imageFile}
                         alt={dish.name}
-                        loading="eager"
-                        className={`w-full h-full object-cover object-center brightness-[1.03] saturate-[1.06] ${
-                          isActive ? getMotionClass(dish.motionPreset) : ''
-                        } ${!isActive || effectivelyPaused ? 'mv-paused' : ''}`}
+                        isActive={isActive}
+                        isPaused={effectivelyPaused}
+                        preload={isActive || isNext ? 'auto' : 'metadata'}
+                        className="w-full h-full object-cover object-center brightness-[1.03] saturate-[1.05]"
                       />
 
                       <div

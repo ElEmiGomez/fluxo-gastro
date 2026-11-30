@@ -29,6 +29,8 @@ export interface MiValleDish {
   featured: boolean;
   /** Canonical filename inside public/images/mi-valle/ */
   imageFile: string;
+  /** Canonical filename inside public/videos/mi-valle/ (real AI culinary action clip, 9:16 muted MP4) */
+  videoFile?: string;
   priceLabel: string;
   priceUnit?: string;
   priceNote?: string;
@@ -272,6 +274,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     category: 'antojitos',
     featured: true,
     imageFile: 'empanadas.jpg',
+    videoFile: 'empanadas.mp4',
     priceLabel: '2,00 €',
     priceUnit: '/ ud.',
     shortDescription:
@@ -294,6 +297,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     category: 'antojitos',
     featured: true,
     imageFile: 'salchipapas.jpg',
+    videoFile: 'salchipapas.mp4',
     priceLabel: '5,50 €',
     shortDescription:
       'Patatas fritas, salchichas, tajadas de plátano maduro, salsas de la casa y crujientes papitas fosforito.',
@@ -315,6 +319,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     category: 'antojitos',
     featured: true,
     imageFile: 'platano-relleno.jpg',
+    videoFile: 'platano-relleno.mp4',
     priceLabel: '4,10 €',
     priceNote: 'Ref. Aborrajado con Queso en carta',
     shortDescription:
@@ -337,6 +342,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     category: 'platos-desayunos',
     featured: true,
     imageFile: 'desayuno-colombiano.jpg',
+    videoFile: 'desayuno-colombiano.mp4',
     priceLabel: 'Desde 1,50 €',
     priceNote: 'Café 1,50 € · Pandebono 1,50 € · Chocolate con queso 4,50 €',
     shortDescription:
@@ -359,6 +365,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     category: 'antojitos',
     featured: false,
     imageFile: 'papas-rellenas-bebidas.jpg',
+    videoFile: 'papas-rellenas.mp4',
     priceLabel: '2,30 €',
     priceUnit: '/ ud.',
     shortDescription:
@@ -380,6 +387,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     category: 'antojitos',
     featured: false,
     imageFile: 'chicharron-patacones.jpg',
+    videoFile: 'chicharron-patacones.mp4',
     priceLabel: 'Precio en barra',
     shortDescription:
       'Chicharrón crujiente hecho al momento acompañado de patacones verdes dorados y toque de limón fresco.',
@@ -400,6 +408,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     category: 'platos-desayunos',
     featured: false,
     imageFile: 'sobrebarriga.jpg',
+    videoFile: 'sobrebarriga.mp4',
     priceLabel: 'Precio en barra',
     shortDescription:
       'Carne jugosa guisada a fuego lento con salsa criolla, arroz blanco, papa guisada, plátano maduro y aguacate.',
@@ -420,6 +429,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     category: 'platos-desayunos',
     featured: false,
     imageFile: 'mojarra-frita.jpg',
+    videoFile: 'mojarra-frita.mp4',
     priceLabel: 'Precio en barra',
     shortDescription:
       'Pescado entero dorado y crujiente acompañado de arroz, patacones, ensalada fresca y cazuela de frijoles caseros.',
@@ -440,6 +450,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     category: 'bebidas',
     featured: false,
     imageFile: 'jugo-natural.jpg',
+    videoFile: 'jugo-natural.mp4',
     priceLabel: 'Precio en barra',
     priceNote: 'Mora · Lulo · Maracuyá · Guanábana · Fresa · Mango',
     shortDescription:

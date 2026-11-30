@@ -9,21 +9,8 @@ import {
   MI_VALLE_MENU,
   type MiValleCategoryTile,
   type MiValleDish,
-  type MiValleMotionPreset,
 } from '@/data/mi-valle-demo';
 import { MiValleReelModal } from './MiValleReelModal';
-
-function getMotionClass(preset: MiValleMotionPreset): string {
-  switch (preset) {
-    case 'pan-right':
-      return 'mv-ken-burns-pan';
-    case 'drift-up':
-      return 'mv-ken-burns-drift';
-    case 'zoom-in':
-    default:
-      return 'mv-ken-burns-zoom';
-  }
-}
 
 export function MiValleMenuClient() {
   const [activeTileIndex, setActiveTileIndex] = useState<number | null>(null);
@@ -114,14 +101,12 @@ export function MiValleMenuClient() {
                   style={{ animationDelay: `${idx * 55}ms` }}
                   className="mv-tile-enter group relative w-full aspect-square text-left rounded-[22px] overflow-hidden bg-[#141210] border border-white/70 shadow-[0_14px_32px_-12px_rgba(20,18,16,0.30)] hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-12px_rgba(20,18,16,0.38)] active:scale-[0.975] transition-all duration-300 ease-out cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D99B16]"
                 >
-                  {/* Real Dish Photo with Silky GPU Motion */}
+                  {/* Clean Static Dish Cover Photo (Zero artificial zoom, instant mobile load) */}
                   <img
                     src={`/images/mi-valle/${tile.coverImageFile}`}
                     alt={tile.label}
                     loading="eager"
-                    className={`w-full h-full object-cover object-center brightness-[1.03] saturate-[1.06] ${getMotionClass(
-                      tile.motionPreset
-                    )}`}
+                    className="w-full h-full object-cover object-center brightness-[1.03] saturate-[1.06] group-hover:scale-[1.02] transition-transform duration-500 ease-out"
                   />
 
                   {/* Clean Editorial Readability Gradient */}
