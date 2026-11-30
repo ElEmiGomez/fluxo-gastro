@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useCallback, useMemo, useState } from 'react';
-import Link from 'next/link';
-import { Instagram, Play, Tv } from 'lucide-react';
+import { Instagram, Play } from 'lucide-react';
 import {
   MI_VALLE_BRAND,
   MI_VALLE_CATEGORY_TILES,
@@ -11,6 +10,13 @@ import {
   type MiValleDish,
 } from '@/data/mi-valle-demo';
 import { MiValleReelModal } from './MiValleReelModal';
+
+function formatTileCountLabel(tileId: string, count: number): string {
+  if (tileId === 'bebidas') {
+    return `${count} ${count === 1 ? 'bebida' : 'bebidas'}`;
+  }
+  return `${count} ${count === 1 ? 'plato' : 'platos'}`;
+}
 
 export function MiValleMenuClient() {
   const [activeTileIndex, setActiveTileIndex] = useState<number | null>(null);
@@ -55,7 +61,7 @@ export function MiValleMenuClient() {
           loading="eager"
           className="w-full h-full object-cover object-center opacity-[0.22] scale-[1.03] saturate-[0.85]"
         />
-        {/* LAYER 2: Elegant Editorial Depth Gradient (>12% warm luminance contrast) */}
+        {/* LAYER 2: Editorial Depth Gradient (>12% warm luminance contrast) */}
         <div className="absolute inset-0 mv-editorial-depth-bg" />
       </div>
 
@@ -64,7 +70,7 @@ export function MiValleMenuClient() {
         {/* Subtle 3px Colombia Accent Top Hairline */}
         <div aria-hidden="true" className="w-full h-[3px] mv-tricolor-bar" />
 
-        {/* Minimal Fluxo-Style Venue Title Header */}
+        {/* Minimal Venue Title Header */}
         <header className="w-full max-w-md mx-auto px-5 pt-6 pb-4 text-center">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#0B0B0D] border-2 border-[#E5B53B]/80 p-1 shadow-[0_10px_28px_-6px_rgba(20,18,16,0.32)] mb-3">
             <img
@@ -83,7 +89,7 @@ export function MiValleMenuClient() {
           </p>
         </header>
 
-        {/* Main Content: Strictly 6 Clean Visual Category Rectangles */}
+        {/* Main Content: Strictly 6 Clean Visual Category Tiles (0 <video> in initial grid) */}
         <main className="flex-1 w-full max-w-md mx-auto px-4 pb-7">
           <section
             aria-label="Categorías de la carta"
@@ -101,7 +107,7 @@ export function MiValleMenuClient() {
                   style={{ animationDelay: `${idx * 55}ms` }}
                   className="mv-tile-enter group relative w-full aspect-square text-left rounded-[22px] overflow-hidden bg-[#141210] border border-white/70 shadow-[0_14px_32px_-12px_rgba(20,18,16,0.30)] hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-12px_rgba(20,18,16,0.38)] active:scale-[0.975] transition-all duration-300 ease-out cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D99B16]"
                 >
-                  {/* Clean Static Dish Cover Photo (Zero artificial zoom, instant mobile load) */}
+                  {/* Crisp Static Dish Cover Photo (Zero video elements in grid) */}
                   <img
                     src={`/images/mi-valle/${tile.coverImageFile}`}
                     alt={tile.label}
@@ -119,15 +125,15 @@ export function MiValleMenuClient() {
                     }}
                   />
 
-                  {/* Discreet Story Play Pill Top-Right */}
+                  {/* Discreet Play Pill Top-Right */}
                   <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 border border-white/25 text-[#FFD200] flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:scale-105">
                     <Play className="w-3.5 h-3.5 fill-current translate-x-[0.5px]" />
                   </span>
 
-                  {/* Bottom Category Name + Count */}
+                  {/* Bottom Category Name + Gastronomic Count */}
                   <div className="absolute inset-x-3.5 bottom-3.5">
                     <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#F6D36B] mb-0.5 tabular-nums">
-                      {count} {count === 1 ? 'historia' : 'historias'}
+                      {formatTileCountLabel(tile.id, count)}
                     </span>
                     <h2 className="text-[17px] font-black tracking-tight text-white leading-[1.12]">
                       {tile.label}
@@ -142,7 +148,7 @@ export function MiValleMenuClient() {
           </section>
         </main>
 
-        {/* Whisper-Quiet, Ultra-Compact Minimal Footer */}
+        {/* Whisper-Quiet Public Footer (IG, address, phone, subtle inverted Fluxo badge — zero TV link) */}
         <footer
           data-testid="mivalle-footer-card"
           className="w-full max-w-md mx-auto px-5 pt-2 pb-7"
@@ -171,17 +177,6 @@ export function MiValleMenuClient() {
               >
                 {MI_VALLE_BRAND.phone}
               </a>
-              <span aria-hidden="true" className="text-stone-400">
-                ·
-              </span>
-              <Link
-                href="/demo/mi-valle/tv"
-                data-testid="footer-tv-link"
-                className="inline-flex items-center gap-1 text-stone-700 hover:text-[#141210] font-semibold"
-              >
-                <Tv className="w-3 h-3 text-[#9A6700]" />
-                <span>Modo TV</span>
-              </Link>
             </div>
 
             <div className="flex items-center gap-1.5 text-[10.5px] text-stone-500">
@@ -199,7 +194,7 @@ export function MiValleMenuClient() {
         </footer>
       </div>
 
-      {/* Instagram Stories Player — Strictly Scoped Per Category (Closes at End!) */}
+      {/* Category Dish Video Showcase — Strictly Scoped Per Category */}
       {activeTile && activeDishes.length > 0 && (
         <MiValleReelModal
           dishes={activeDishes}

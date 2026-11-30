@@ -388,54 +388,147 @@
   }
 }
 
-/* TV 1920x1080 Virtual Stage Persistent Stories Carousel */
-.mv-tv-carousel-card {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 1276px;
-  height: 736px;
-  transform: translate3d(calc(-50% + var(--story-offset, 0) * 1090px), -50%, 0)
-    scale(0.52);
-  opacity: 0;
-  z-index: 1;
-  pointer-events: none;
-  transition:
-    transform 640ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 540ms ease;
+/* ============================================================================
+ * CINEMATIC 16:9 TV BROADCAST STAGE (Full-Bleed 65/35 Split + Cursor None)
+ * Scales proportionally on 1920x1080, 4K TV, and 844x390 horizontal mobile
+ * with 100vw x 100dvh fill and zero overflow.
+ * ============================================================================ */
+
+.mv-tv-stage {
+  --tv-u: min(calc(100vw / 1920), calc(100vh / 1080));
+  --tv-u: min(calc(100vw / 1920), calc(100dvh / 1080));
+  cursor: none !important;
+}
+
+.mv-tv-stage *,
+.mv-tv-stage *::before,
+.mv-tv-stage *::after {
+  cursor: none !important;
+}
+
+/* Warm alabaster luminous right panel (>15% luminance depth, AAA ink contrast) */
+.mv-tv-panel-bg {
+  background-color: #faf9f6;
+  background-image:
+    radial-gradient(
+      95% 42% at 50% 0%,
+      rgba(255, 210, 0, 0.14) 0%,
+      rgba(255, 210, 0, 0) 68%
+    ),
+    linear-gradient(
+      180deg,
+      #faf9f6 0%,
+      #f2ece1 52%,
+      #e2d7c5 100%
+    );
+}
+
+@keyframes mvTvCopyIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.mv-tv-copy-in {
+  animation: mvTvCopyIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
-.mv-tv-carousel-card[data-pos='active'] {
-  transform: translate3d(-50%, -50%, 0) scale(1);
-  opacity: 1;
-  z-index: 20;
-  pointer-events: auto;
+.mv-tv-right-inner {
+  padding: calc(58 * var(--tv-u)) calc(52 * var(--tv-u));
 }
 
-.mv-tv-carousel-card[data-pos='prev'] {
-  transform: translate3d(calc(-50% - 1090px), -50%, 0) scale(0.64);
-  opacity: 0.62;
-  z-index: 12;
-  pointer-events: auto;
-  cursor: pointer;
+.mv-tv-logo-badge {
+  width: calc(64 * var(--tv-u));
+  height: calc(64 * var(--tv-u));
+  border-width: calc(2.5 * var(--tv-u));
+  padding: calc(4 * var(--tv-u));
 }
 
-.mv-tv-carousel-card[data-pos='next'] {
-  transform: translate3d(calc(-50% + 1090px), -50%, 0) scale(0.64);
-  opacity: 0.82;
-  z-index: 12;
-  pointer-events: auto;
-  cursor: pointer;
+.mv-tv-category-label {
+  font-size: calc(21 * var(--tv-u));
+  letter-spacing: 0.14em;
+  line-height: 1.15;
 }
 
-.mv-tv-carousel-card[data-pos='prev']:hover {
-  opacity: 0.88;
+.mv-tv-counter-pill {
+  font-size: calc(19 * var(--tv-u));
+  padding: calc(7 * var(--tv-u)) calc(18 * var(--tv-u));
+  line-height: 1;
 }
 
-.mv-tv-carousel-card[data-pos='next']:hover {
-  opacity: 1;
+.mv-tv-recommended-pill {
+  margin-top: calc(22 * var(--tv-u));
+  padding: calc(10 * var(--tv-u)) calc(22 * var(--tv-u));
+  gap: calc(9 * var(--tv-u));
+  font-size: calc(17 * var(--tv-u));
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.mv-tv-dish-title {
+  font-size: calc(60 * var(--tv-u));
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+}
+
+.mv-tv-dish-desc {
+  margin-top: calc(24 * var(--tv-u));
+  font-size: calc(27 * var(--tv-u));
+  line-height: 1.38;
+}
+
+.mv-tv-price-section {
+  padding-top: calc(30 * var(--tv-u));
+}
+
+.mv-tv-price-card {
+  border-radius: calc(26 * var(--tv-u));
+  padding: calc(24 * var(--tv-u)) calc(36 * var(--tv-u));
+  gap: calc(14 * var(--tv-u));
+}
+
+.mv-tv-price-value {
+  font-size: calc(62 * var(--tv-u));
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.mv-tv-price-unit {
+  font-size: calc(26 * var(--tv-u));
+  line-height: 1;
+}
+
+.mv-tv-intro-logo {
+  width: calc(236 * var(--tv-u));
+  height: calc(236 * var(--tv-u));
+  border-width: calc(6 * var(--tv-u));
+  padding: calc(16 * var(--tv-u));
+}
+
+.mv-tv-intro-kicker {
+  margin-top: calc(36 * var(--tv-u));
+  font-size: calc(24 * var(--tv-u));
+  letter-spacing: 0.24em;
+  line-height: 1.2;
+}
+
+.mv-tv-intro-title {
+  margin-top: calc(14 * var(--tv-u));
+  font-size: calc(82 * var(--tv-u));
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.mv-tv-intro-subtitle {
+  margin-top: calc(16 * var(--tv-u));
+  font-size: calc(30 * var(--tv-u));
+  line-height: 1.3;
 }
 
 /* Elegant architectural editorial depth gradient (>12% perceptible luminance sweep, warm alabaster -> champagne -> stone taupe) */
@@ -486,6 +579,7 @@
   .mv-ken-burns-pan,
   .mv-ken-burns-drift,
   .mv-tv-ken-burns,
+  .mv-tv-copy-in,
   .mv-story-modal-in,
   .mv-story-media-in,
   .mv-tile-enter,
@@ -496,8 +590,7 @@
     transform: none !important;
   }
 
-  .mv-ig-story-card,
-  .mv-tv-carousel-card {
+  .mv-ig-story-card {
     transition: none !important;
   }
 }

@@ -22,21 +22,47 @@ export interface MiValleGoogleReview {
   isDishSpecific: boolean;
 }
 
+export interface MiValleDishMedia {
+  videoUrl: string;
+  posterUrl: string;
+  aspectRatio: '16/9' | '9/16' | '4/5' | '1/1';
+  focalPoint?: string;
+}
+
 export interface MiValleDish {
   id: string;
   name: string;
   category: Exclude<MiValleCategoryId, 'destacados'>;
+  /** Legacy compatibility flag for Remotion compositions */
   featured: boolean;
-  /** Canonical filename inside public/images/mi-valle/ */
+  /** Strict editorial curation: max 3 dishes across entire catalog */
+  isFeatured: boolean;
+  /** Canonical filename inside public/images/mi-valle/ (legacy Remotion compat) */
   imageFile: string;
-  /** Canonical filename inside public/videos/mi-valle/ (real AI culinary action clip, 9:16 muted MP4) */
+  /** Canonical filename inside public/videos/mi-valle/ (9:16 muted MP4) */
   videoFile?: string;
+  /** Canonical typed media descriptor for QR + TV playback */
+  media: MiValleDishMedia;
+  /** Verified numeric price in EUR, or null when unpublished (never render price block when null) */
+  price: number | null;
+  /** Optional prefix such as 'Desde' for multi-option items */
+  pricePrefix?: string | null;
+  /** Optional unit label such as '/ ud.' */
+  unitLabel: string | null;
+  /** Legacy formatted price string preserved for Remotion compatibility */
   priceLabel: string;
+  /** Legacy unit label preserved for Remotion compatibility */
   priceUnit?: string;
+  /** Optional customer-facing dish option breakdown (never internal references) */
   priceNote?: string;
+  /** Internal cataloging notes — STRICTLY NEVER rendered in QR or TV UI */
+  internalNotes?: string;
+  /** Single crisp appetizing line (<= 85 chars) for 16:9 TV without truncation */
+  tvDescription: string;
   shortDescription: string;
   ingredients: string[];
   badge?: string;
+  /** Explicit allergens list; empty array [] when none declared */
   allergens: string[];
   motionPreset: MiValleMotionPreset;
   googleReview?: MiValleGoogleReview;
@@ -136,6 +162,22 @@ export interface MiValleTvStoryCategory {
   promo: MiValleTvPromo;
 }
 
+/**
+ * Formats a verified EUR numeric price into Spanish typography ("2,00 €", "Desde 1,50 €").
+ * Returns null whenever price is null/non-finite so UI can cleanly omit price blocks.
+ */
+export function formatMiVallePrice(
+  price: number | null,
+  pricePrefix?: string | null
+): string | null {
+  if (price === null || !Number.isFinite(price)) {
+    return null;
+  }
+  const formatted = `${price.toFixed(2).replace('.', ',')} €`;
+  const trimmedPrefix = pricePrefix?.trim();
+  return trimmedPrefix ? `${trimmedPrefix} ${formatted}` : formatted;
+}
+
 export const MI_VALLE_DEMO_URL = 'https://fluxo-gastro.vercel.app/demo/mi-valle';
 
 export const MI_VALLE_BRAND = {
@@ -182,7 +224,7 @@ export const MI_VALLE_STORY_HIGHLIGHTS: MiValleStoryHighlight[] = [
     id: 'destacados',
     label: 'Estrella',
     shortLabel: 'Estrella',
-    tagline: 'Los 4 favoritos de Mi Valle',
+    tagline: 'Los favoritos de Mi Valle',
     coverImageFile: 'empanadas.jpg',
   },
   {
@@ -263,7 +305,7 @@ export const MI_VALLE_CATEGORY_TILES: MiValleCategoryTile[] = [
     subtitle: 'Fruta tropical y Colombia',
     coverImageFile: 'jugo-natural.jpg',
     motionPreset: 'drift-up',
-    dishIds: ['jugos-naturales', 'papas-rellenas-antojitos'],
+    dishIds: ['jugos-naturales'],
   },
 ];
 
@@ -273,20 +315,37 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     name: 'Empanadas Colombianas',
     category: 'antojitos',
     featured: true,
+    isFeatured: true,
     imageFile: 'empanadas.jpg',
     videoFile: 'empanadas.mp4',
+    media: {
+      videoUrl: '/videos/mi-valle/empanadas.mp4',
+      posterUrl: '/images/mi-valle/empanadas.jpg',
+      aspectRatio: '9/16',
+      focalPoint: 'center',
+    },
+    price: 2.0,
+    pricePrefix: null,
+    unitLabel: '/ ud.',
     priceLabel: '2,00 €',
     priceUnit: '/ ud.',
+    tvDescription:
+      'Masa crujiente de maíz dorado servida siempre con nuestro ají casero.',
     shortDescription:
       'Crujiente masa dorada de maíz rellena al estilo tradicional colombiano, servida siempre con nuestro ají casero.',
-    ingredients: ['Masa de maíz amarillo', 'Relleno tradicional guisado', 'Ají casero recién picado'],
+    ingredients: [
+      'Masa de maíz amarillo',
+      'Relleno tradicional guisado',
+      'Ají casero recién picado',
+    ],
     badge: 'Estrella de la casa',
-    allergens: ['Consultar trazas en barra'],
+    allergens: [],
     motionPreset: 'zoom-in',
     googleReview: {
       author: 'Jenny Q.',
       rating: 5,
-      quote: 'Ni qué decir del jugo de lulo en leche, las empanadas y el pandebono. Ya tengo lugar favorito en Santiago.',
+      quote:
+        'Ni qué decir del jugo de lulo en leche, las empanadas y el pandebono. Ya tengo lugar favorito en Santiago.',
       context: 'Reseña real en Google · 5/5',
       isDishSpecific: true,
     },
@@ -296,19 +355,38 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     name: 'Salchipapas Especiales',
     category: 'antojitos',
     featured: true,
+    isFeatured: true,
     imageFile: 'salchipapas.jpg',
     videoFile: 'salchipapas.mp4',
+    media: {
+      videoUrl: '/videos/mi-valle/salchipapas.mp4',
+      posterUrl: '/images/mi-valle/salchipapas.jpg',
+      aspectRatio: '9/16',
+      focalPoint: 'center',
+    },
+    price: 5.5,
+    pricePrefix: null,
+    unitLabel: null,
     priceLabel: '5,50 €',
+    tvDescription:
+      'Patatas fritas, salchichas, plátano maduro, salsas caseras y fosforito.',
     shortDescription:
       'Patatas fritas, salchichas, tajadas de plátano maduro, salsas de la casa y crujientes papitas fosforito.',
-    ingredients: ['Patatas fritas', 'Salchichas troceadas', 'Plátano maduro', 'Salsas de la casa', 'Papitas fosforito'],
+    ingredients: [
+      'Patatas fritas',
+      'Salchichas troceadas',
+      'Plátano maduro',
+      'Salsas de la casa',
+      'Papitas fosforito',
+    ],
     badge: 'Favorito en barra',
     allergens: ['Huevo', 'Mostaza', 'Lácteos'],
     motionPreset: 'pan-right',
     googleReview: {
-      author: 'Reseña en Google',
+      author: 'Cliente verificado',
       rating: 5,
-      quote: 'Fenomenal. Unos aperitivos de muy buena calidad y preparación. De lo mejor en Santiago. Para repetir.',
+      quote:
+        'Fenomenal. Unos aperitivos de muy buena calidad y preparación. De lo mejor en Santiago. Para repetir.',
       context: 'Opinión verificada del local · 4,9★',
       isDishSpecific: false,
     },
@@ -318,13 +396,29 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     name: 'Plátano Maduro Relleno',
     category: 'antojitos',
     featured: true,
+    isFeatured: false,
     imageFile: 'platano-relleno.jpg',
     videoFile: 'platano-relleno.mp4',
+    media: {
+      videoUrl: '/videos/mi-valle/platano-relleno.mp4',
+      posterUrl: '/images/mi-valle/platano-relleno.jpg',
+      aspectRatio: '9/16',
+      focalPoint: 'center',
+    },
+    price: 4.1,
+    pricePrefix: null,
+    unitLabel: null,
     priceLabel: '4,10 €',
-    priceNote: 'Ref. Aborrajado con Queso en carta',
+    internalNotes: 'Ref. Aborrajado con Queso en carta',
+    tvDescription:
+      'Plátano maduro caramelizado con relleno jugoso y queso fundido al instante.',
     shortDescription:
       'Plátano maduro dulce caramelizado al punto, relleno generoso y lluvia de queso fundido al momento.',
-    ingredients: ['Plátano macho maduro', 'Carne desmechada jugosa', 'Queso rallado fundido'],
+    ingredients: [
+      'Plátano macho maduro',
+      'Carne desmechada jugosa',
+      'Queso rallado fundido',
+    ],
     badge: 'Recién horneado',
     allergens: ['Lácteos'],
     motionPreset: 'drift-up',
@@ -341,20 +435,38 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     name: 'Desayuno Colombiano',
     category: 'platos-desayunos',
     featured: true,
+    isFeatured: true,
     imageFile: 'desayuno-colombiano.jpg',
     videoFile: 'desayuno-colombiano.mp4',
+    media: {
+      videoUrl: '/videos/mi-valle/desayuno-colombiano.mp4',
+      posterUrl: '/images/mi-valle/desayuno-colombiano.jpg',
+      aspectRatio: '9/16',
+      focalPoint: 'center',
+    },
+    price: 1.5,
+    pricePrefix: 'Desde',
+    unitLabel: null,
     priceLabel: 'Desde 1,50 €',
     priceNote: 'Café 1,50 € · Pandebono 1,50 € · Chocolate con queso 4,50 €',
+    tvDescription:
+      'Arepas recién asadas, huevos pericos o chorizo, queso fresco y chocolate.',
     shortDescription:
       'Arepas recién asadas, huevos pericos o chorizo colombiano, queso fresco y chocolate caliente al estilo de casa.',
-    ingredients: ['Arepa de maíz asada', 'Huevos pericos o chorizo', 'Queso fresco', 'Chocolate caliente o café'],
+    ingredients: [
+      'Arepa de maíz asada',
+      'Huevos pericos o chorizo',
+      'Queso fresco',
+      'Chocolate caliente o café',
+    ],
     badge: 'Mañanas Mi Valle',
     allergens: ['Huevo', 'Lácteos'],
     motionPreset: 'zoom-in',
     googleReview: {
-      author: 'Filipe Da Costa',
+      author: 'Filipe D.',
       rating: 5,
-      quote: '¡Top! Recomiendo para desayunar. Comida 5/5, servicio 5/5 y ambiente 5/5.',
+      quote:
+        '¡Top! Recomiendo para desayunar. Comida 5/5, servicio 5/5 y ambiente 5/5.',
       context: 'Reseña real en Google · Desayuno',
       isDishSpecific: true,
     },
@@ -364,19 +476,37 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     name: 'Papas Rellenas y Antojitos',
     category: 'antojitos',
     featured: false,
+    isFeatured: false,
     imageFile: 'papas-rellenas-bebidas.jpg',
     videoFile: 'papas-rellenas.mp4',
+    media: {
+      videoUrl: '/videos/mi-valle/papas-rellenas.mp4',
+      posterUrl: '/images/mi-valle/papas-rellenas-bebidas.jpg',
+      aspectRatio: '9/16',
+      focalPoint: 'center',
+    },
+    price: 2.3,
+    pricePrefix: null,
+    unitLabel: '/ ud.',
     priceLabel: '2,30 €',
     priceUnit: '/ ud.',
+    tvDescription:
+      'Papas rellenas doradas y crujientes servidas con nuestro ají casero.',
     shortDescription:
       'Papas rellenas doradas y crujientes con ají casero, ideales para picar con una Pony Malta o Postobón bien fría.',
-    ingredients: ['Puré de patata especiado', 'Relleno tradicional', 'Rebozado crujiente dorado', 'Ají casero'],
+    ingredients: [
+      'Puré de patata especiado',
+      'Relleno tradicional',
+      'Rebozado crujiente dorado',
+      'Ají casero',
+    ],
     allergens: ['Gluten', 'Huevo'],
     motionPreset: 'pan-right',
     googleReview: {
-      author: 'Reseña en Google',
+      author: 'Cliente verificado',
       rating: 5,
-      quote: 'Excelente calidad y preparación en todos los aperitivos. Atención muy esmerada.',
+      quote:
+        'Excelente calidad y preparación en todos los aperitivos. Atención muy esmerada.',
       context: 'Opinión verificada del local · 4,9★',
       isDishSpecific: false,
     },
@@ -386,18 +516,35 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     name: 'Chicharrón con Patacones',
     category: 'antojitos',
     featured: false,
+    isFeatured: false,
     imageFile: 'chicharron-patacones.jpg',
     videoFile: 'chicharron-patacones.mp4',
+    media: {
+      videoUrl: '/videos/mi-valle/chicharron-patacones.mp4',
+      posterUrl: '/images/mi-valle/chicharron-patacones.jpg',
+      aspectRatio: '9/16',
+      focalPoint: 'center',
+    },
+    price: null,
+    pricePrefix: null,
+    unitLabel: null,
     priceLabel: 'Precio en barra',
+    tvDescription:
+      'Chicharrón crujiente hecho al momento con patacones verdes y limón fresco.',
     shortDescription:
       'Chicharrón crujiente hecho al momento acompañado de patacones verdes dorados y toque de limón fresco.',
-    ingredients: ['Panceta de cerdo crujiente', 'Patacones de plátano verde', 'Limón fresco'],
-    allergens: ['Sin alérgenos declarados'],
+    ingredients: [
+      'Panceta de cerdo crujiente',
+      'Patacones de plátano verde',
+      'Limón fresco',
+    ],
+    allergens: [],
     motionPreset: 'drift-up',
     googleReview: {
       author: 'Jenny Q.',
       rating: 5,
-      quote: 'Estaba todo riquísimo y encima me pusieron chicharrón, riquísimo.',
+      quote:
+        'Estaba todo riquísimo y encima me pusieron chicharrón, riquísimo.',
       context: 'Reseña real en Google · 5/5',
       isDishSpecific: true,
     },
@@ -407,18 +554,37 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     name: 'Sobrebarriga en Salsa Criolla',
     category: 'platos-desayunos',
     featured: false,
+    isFeatured: false,
     imageFile: 'sobrebarriga.jpg',
     videoFile: 'sobrebarriga.mp4',
+    media: {
+      videoUrl: '/videos/mi-valle/sobrebarriga.mp4',
+      posterUrl: '/images/mi-valle/sobrebarriga.jpg',
+      aspectRatio: '9/16',
+      focalPoint: 'center',
+    },
+    price: null,
+    pricePrefix: null,
+    unitLabel: null,
     priceLabel: 'Precio en barra',
+    tvDescription:
+      'Carne guisada a fuego lento en salsa criolla con arroz, plátano y aguacate.',
     shortDescription:
       'Carne jugosa guisada a fuego lento con salsa criolla, arroz blanco, papa guisada, plátano maduro y aguacate.',
-    ingredients: ['Sobrebarriga guisada', 'Salsa criolla casera', 'Arroz blanco', 'Plátano maduro', 'Aguacate'],
-    allergens: ['Sin alérgenos declarados'],
+    ingredients: [
+      'Sobrebarriga guisada',
+      'Salsa criolla casera',
+      'Arroz blanco',
+      'Plátano maduro',
+      'Aguacate',
+    ],
+    allergens: [],
     motionPreset: 'zoom-in',
     googleReview: {
       author: 'Megan L.',
       rating: 5,
-      quote: 'Personal súper amable y comida casera excelente, porciones generosas.',
+      quote:
+        'Personal súper amable y comida casera excelente, porciones generosas.',
       context: 'Opinión verificada del local · 4,9★',
       isDishSpecific: false,
     },
@@ -428,18 +594,37 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     name: 'Mojarra Frita con Frijoles',
     category: 'platos-desayunos',
     featured: false,
+    isFeatured: false,
     imageFile: 'mojarra-frita.jpg',
     videoFile: 'mojarra-frita.mp4',
+    media: {
+      videoUrl: '/videos/mi-valle/mojarra-frita.mp4',
+      posterUrl: '/images/mi-valle/mojarra-frita.jpg',
+      aspectRatio: '9/16',
+      focalPoint: 'center',
+    },
+    price: null,
+    pricePrefix: null,
+    unitLabel: null,
     priceLabel: 'Precio en barra',
+    tvDescription:
+      'Mojarra entera dorada y crujiente con frijoles caseros, arroz y patacones.',
     shortDescription:
       'Pescado entero dorado y crujiente acompañado de arroz, patacones, ensalada fresca y cazuela de frijoles caseros.',
-    ingredients: ['Mojarra entera frita', 'Cazuela de frijoles caseros', 'Arroz blanco', 'Patacones', 'Ensalada criolla'],
+    ingredients: [
+      'Mojarra entera frita',
+      'Cazuela de frijoles caseros',
+      'Arroz blanco',
+      'Patacones',
+      'Ensalada criolla',
+    ],
     allergens: ['Pescado'],
     motionPreset: 'pan-right',
     googleReview: {
       author: 'Jenny Q.',
       rating: 5,
-      quote: 'Comí frijoles que me recordaron a los de mi abuela, estaba todo riquísimo.',
+      quote:
+        'Comí frijoles que me recordaron a los de mi abuela, estaba todo riquísimo.',
       context: 'Reseña real en Google · 5/5',
       isDishSpecific: true,
     },
@@ -449,19 +634,36 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     name: 'Jugos Naturales en Leche o Agua',
     category: 'bebidas',
     featured: false,
+    isFeatured: false,
     imageFile: 'jugo-natural.jpg',
     videoFile: 'jugo-natural.mp4',
+    media: {
+      videoUrl: '/videos/mi-valle/jugo-natural.mp4',
+      posterUrl: '/images/mi-valle/jugo-natural.jpg',
+      aspectRatio: '9/16',
+      focalPoint: 'center',
+    },
+    price: null,
+    pricePrefix: null,
+    unitLabel: null,
     priceLabel: 'Precio en barra',
     priceNote: 'Mora · Lulo · Maracuyá · Guanábana · Fresa · Mango',
+    tvDescription:
+      'Fruta tropical batida al instante en leche cremosa o agua bien fría.',
     shortDescription:
       'Batidos de fruta tropical colombiana preparados al instante, bien fríos en leche cremosa o agua natural.',
-    ingredients: ['Pulpa natural de fruta tropical', 'A elegir: en leche o en agua fría', 'Hielo recién batido'],
+    ingredients: [
+      'Pulpa natural de fruta tropical',
+      'A elegir: en leche o en agua fría',
+      'Hielo recién batido',
+    ],
     allergens: ['Lácteos (opcional)'],
     motionPreset: 'drift-up',
     googleReview: {
       author: 'Jenny Q.',
       rating: 5,
-      quote: 'Ni qué decir del jugo de lulo en leche, espectacular. Mi lugar favorito en Santiago.',
+      quote:
+        'Ni qué decir del jugo de lulo en leche, espectacular. Mi lugar favorito en Santiago.',
       context: 'Reseña real en Google · 5/5',
       isDishSpecific: true,
     },
@@ -575,7 +777,8 @@ export const MI_VALLE_TV_BOARDS: MiValleTvBoard[] = [
     boardTag: 'CARTA DIGITAL EN MOVIMIENTO',
     eyebrow: 'MI VALLE CAFÉ BAR · SANTIAGO',
     headline: 'Escanea nuestra carta en movimiento',
-    subtitle: 'Mira todos los platos en Historias, ingredientes y opiniones reales desde tu móvil',
+    subtitle:
+      'Mira todos los platos en vídeo, ingredientes y opiniones reales desde tu móvil',
     imageFile: 'desayuno-colombiano.jpg',
     showQr: true,
   },
@@ -635,7 +838,8 @@ export const MI_VALLE_TV_SHOWCASE_SCREENS: MiValleTvShowcaseScreen[] = [
     showQrFullScreen: false,
     hero: {
       name: 'Salchipapas Especiales',
-      subtitle: 'Patatas, salchichas, plátano maduro, salsas caseras y papitas fosforito',
+      subtitle:
+        'Patatas, salchichas, plátano maduro, salsas caseras y papitas fosforito',
       price: '5,50 €',
       imageFile: 'salchipapas.jpg',
       recommendedLabel: 'RECOMENDADO',
@@ -643,20 +847,19 @@ export const MI_VALLE_TV_SHOWCASE_SCREENS: MiValleTvShowcaseScreen[] = [
     products: [
       {
         name: 'Chicharrón con Patacones',
-        price: 'En barra',
+        price: '',
         detail: 'Crujiente al momento con plátano verde y limón',
         imageFile: 'chicharron-patacones.jpg',
-        recommended: true,
       },
       {
         name: 'Sobrebarriga en Salsa Criolla',
-        price: 'En barra',
+        price: '',
         detail: 'Arroz blanco, papa guisada, plátano y aguacate',
         imageFile: 'sobrebarriga.jpg',
       },
       {
         name: 'Mojarra Frita con Frijoles',
-        price: 'En barra',
+        price: '',
         detail: 'Pescado entero crujiente, patacones y frijoles',
         imageFile: 'mojarra-frita.jpg',
       },
@@ -677,7 +880,8 @@ export const MI_VALLE_TV_SHOWCASE_SCREENS: MiValleTvShowcaseScreen[] = [
     showQrFullScreen: false,
     hero: {
       name: 'Desayuno Colombiano',
-      subtitle: 'Arepas asadas, huevos pericos o chorizo, queso fresco y chocolate caliente',
+      subtitle:
+        'Arepas asadas, huevos pericos o chorizo, queso fresco y chocolate caliente',
       price: 'Desde 1,50 €',
       imageFile: 'desayuno-colombiano.jpg',
       recommendedLabel: 'RECOMENDADO',
@@ -685,10 +889,9 @@ export const MI_VALLE_TV_SHOWCASE_SCREENS: MiValleTvShowcaseScreen[] = [
     products: [
       {
         name: 'Jugos Naturales en Leche o Agua',
-        price: 'En barra',
+        price: '',
         detail: 'Mora · Lulo · Maracuyá · Guanábana · Mango',
         imageFile: 'jugo-natural.jpg',
-        recommended: true,
       },
       {
         name: 'Café, Pandebono y Buñuelos',
@@ -722,7 +925,7 @@ export const MI_VALLE_TV_SHOWCASE_SCREENS: MiValleTvShowcaseScreen[] = [
 ];
 
 /**
- * 4 clean zero-duplicate categories for TV 16:9 Stories mode (no QR, no repeat dishes).
+ * 4 clean zero-duplicate categories for TV 16:9 Broadcast mode (no QR, no repeat dishes).
  * Uses the exact same 9 AI-enhanced dishes from MI_VALLE_MENU.
  */
 export const MI_VALLE_TV_STORY_CATEGORIES: MiValleTvStoryCategory[] = [
@@ -735,7 +938,7 @@ export const MI_VALLE_TV_STORY_CATEGORIES: MiValleTvStoryCategory[] = [
       'platano-maduro-relleno',
       'papas-rellenas-antojitos',
     ],
-    recommendedDishIds: ['empanadas-colombianas', 'platano-maduro-relleno'],
+    recommendedDishIds: ['empanadas-colombianas'],
     promo: {
       tag: 'PROMO 2x1',
       headline: '2x1 en Jugos Naturales · Tardes en barra',
@@ -748,7 +951,7 @@ export const MI_VALLE_TV_STORY_CATEGORIES: MiValleTvStoryCategory[] = [
     title: 'Para Compartir',
     subtitle: 'Raciones generosas al estilo colombiano',
     dishIds: ['salchipapas-especiales', 'chicharron-patacones'],
-    recommendedDishIds: ['salchipapas-especiales', 'chicharron-patacones'],
+    recommendedDishIds: ['salchipapas-especiales'],
     promo: {
       tag: 'EVENTOS',
       headline: 'Celebra tu cumpleaños o reunión en Mi Valle',
@@ -778,7 +981,7 @@ export const MI_VALLE_TV_STORY_CATEGORIES: MiValleTvStoryCategory[] = [
     title: 'Jugos y Bebidas',
     subtitle: 'Fruta tropical batida al instante',
     dishIds: ['jugos-naturales'],
-    recommendedDishIds: ['jugos-naturales'],
+    recommendedDishIds: [],
     promo: {
       tag: 'PROMO 2x1',
       headline: '2x1 en Jugos Naturales · En leche o en agua fría',
