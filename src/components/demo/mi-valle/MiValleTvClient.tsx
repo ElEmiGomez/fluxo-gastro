@@ -129,17 +129,6 @@ export function MiValleTvClient() {
   );
   const currentDish = categoryDishes[safeDishIndex] ?? categoryDishes[0];
 
-  // Exact Instagram Stories rule: ONLY peek previous/next inside the SAME category (never wrap!)
-  const prevDish = safeDishIndex > 0 ? categoryDishes[safeDishIndex - 1] : null;
-  const nextDish =
-    safeDishIndex < categoryDishes.length - 1
-      ? categoryDishes[safeDishIndex + 1]
-      : null;
-
-  const isRecommended =
-    currentDish !== undefined &&
-    currentCategory.recommendedDishIds.includes(currentDish.id);
-
   // Smooth, slower 2.0s Mi Valle Logo Transition Bumper between categories
   const triggerLogoBumper = useCallback(() => {
     if (bumperTimerRef.current !== null) {
@@ -450,196 +439,209 @@ export function MiValleTvClient() {
             </div>
           </div>
 
-          {/* CENTER STORIES CAROUSEL STAGE: Left Peek + Protagonist Card + Right Peek */}
+          {/* CENTER STORIES CAROUSEL STAGE: Persistent Horizontal Track (Physical Glide + Scale like Instagram Stories) */}
           <div
             data-testid={`tv-story-cat-${catIndex}-dish-${safeDishIndex}`}
-            className="relative z-10 px-[44px] pt-[12px] h-[766px] flex items-center justify-center gap-[28px]"
+            className="relative z-10 w-full h-[766px] overflow-hidden"
           >
-            {/* LEFT FLANKING PEEK CARD (Only if previous product exists in this category!) */}
-            <div className="w-[250px] h-[660px] shrink-0 flex items-center justify-end">
-              {prevDish && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    rewindStory();
-                  }}
-                  data-testid="tv-peek-prev"
-                  aria-label={`Anterior: ${prevDish.name}`}
-                  className="relative w-full h-full rounded-[30px] overflow-hidden bg-[#141210] border-[2px] border-white/75 opacity-55 hover:opacity-90 transition-all duration-500 ease-out shadow-[0_18px_46px_-14px_rgba(20,18,16,0.28)] cursor-pointer text-left"
-                >
-                  <img
-                    src={`/images/mi-valle/${prevDish.imageFile}`}
-                    alt={prevDish.name}
-                    loading="eager"
-                    className="w-full h-full object-cover object-center"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        'linear-gradient(180deg, rgba(11,11,13,0.42) 0%, rgba(11,11,13,0.12) 45%, rgba(11,11,13,0.92) 100%)',
-                    }}
-                  />
-                  <div className="absolute inset-x-[20px] bottom-[24px]">
-                    <p className="text-[24px] font-black text-white leading-tight line-clamp-2">
-                      {prevDish.name}
-                    </p>
-                    <p className="text-[22px] font-black text-[#FFD200] tabular-nums mt-[8px]">
-                      {prevDish.priceLabel}
-                    </p>
-                  </div>
-                </button>
-              )}
-            </div>
+            {categoryDishes.map((dish, idx) => {
+              const offset = idx - safeDishIndex;
+              const isActive = offset === 0;
+              const isPrev = offset === -1;
+              const isNext = offset === 1;
+              const pos: 'active' | 'prev' | 'next' | 'hidden' = isActive
+                ? 'active'
+                : isPrev
+                  ? 'prev'
+                  : isNext
+                    ? 'next'
+                    : 'hidden';
+              const dishRecommended =
+                currentCategory.recommendedDishIds.includes(dish.id);
 
-            {/* CENTER PROTAGONIST PRODUCT STORY CARD (1276px x 736px) */}
-            <div
-              key={`story-card-${currentDish.id}-${cycleKey}`}
-              data-testid="tv-protagonist-card"
-              className="mv-tv-story-card-in w-[1276px] h-[736px] shrink-0 rounded-[36px] overflow-hidden bg-white border-[2px] border-white shadow-[0_28px_80px_-20px_rgba(20,18,16,0.28)] grid grid-cols-12"
-            >
-              {/* Left 55%: Full-Height AI-Enhanced Dish Photo in Smooth Motion */}
-              <div className="col-span-7 relative h-full overflow-hidden bg-[#141210]">
-                <img
-                  src={`/images/mi-valle/${currentDish.imageFile}`}
-                  alt={currentDish.name}
-                  loading="eager"
-                  className={`w-full h-full object-cover object-center brightness-[1.03] saturate-[1.06] ${getMotionClass(
-                    currentDish.motionPreset
-                  )} ${effectivelyPaused ? 'mv-paused' : ''}`}
-                />
-
+              return (
                 <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(11,11,13,0.28) 0%, rgba(11,11,13,0) 35%, rgba(11,11,13,0.34) 100%)',
-                  }}
-                />
-
-                {/* ★ RECOMENDADO Ribbon on Featured / Recommended Dishes */}
-                {isRecommended && (
-                  <div className="absolute top-[30px] left-[30px]">
-                    <span
-                      data-testid="tv-recommended-badge"
-                      className="inline-flex items-center gap-[10px] px-[24px] py-[11px] rounded-full bg-[#CE1126] text-white text-[21px] font-black uppercase tracking-[0.12em] shadow-[0_12px_30px_rgba(206,17,38,0.45)] border-[2px] border-white/85"
+                  key={`${currentCategory.id}-${dish.id}`}
+                  data-pos={pos}
+                  data-testid={
+                    isActive
+                      ? 'tv-protagonist-card'
+                      : isPrev
+                        ? 'tv-peek-prev'
+                        : isNext
+                          ? 'tv-peek-next'
+                          : undefined
+                  }
+                  onClick={
+                    isPrev
+                      ? (e) => {
+                          e.stopPropagation();
+                          rewindStory();
+                        }
+                      : isNext
+                        ? (e) => {
+                            e.stopPropagation();
+                            advanceStory(true);
+                          }
+                        : undefined
+                  }
+                  style={
+                    {
+                      '--story-offset': offset,
+                    } as React.CSSProperties
+                  }
+                  className={`mv-tv-carousel-card rounded-[36px] overflow-hidden bg-white border-[2px] ${
+                    isActive
+                      ? 'border-white shadow-[0_28px_80px_-20px_rgba(20,18,16,0.28)]'
+                      : isNext
+                        ? 'border-[#E5B53B]/75 shadow-[0_18px_46px_-14px_rgba(20,18,16,0.28)]'
+                        : 'border-white/75 shadow-[0_18px_46px_-14px_rgba(20,18,16,0.28)]'
+                  }`}
+                >
+                  {/* FULL-BLEED PEEK OVERLAY (Shown smoothly on Prev/Next side edges, cross-fades out when card glides to center) */}
+                  <div
+                    className={`absolute inset-0 z-30 bg-[#141210] transition-opacity duration-400 ${
+                      isActive ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={`/images/mi-valle/${dish.imageFile}`}
+                      alt={dish.name}
+                      loading="eager"
+                      className="w-full h-full object-cover object-center"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, rgba(11,11,13,0.42) 0%, rgba(11,11,13,0.12) 45%, rgba(11,11,13,0.92) 100%)',
+                      }}
+                    />
+                    <div
+                      className={`absolute bottom-[38px] max-w-[380px] ${
+                        isPrev
+                          ? 'right-[34px] text-right'
+                          : 'left-[34px] text-left'
+                      }`}
                     >
-                      <Star className="w-[21px] h-[21px] text-[#FFD200] fill-[#FFD200]" />
-                      <span>RECOMENDADO</span>
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Right 45%: Crisp Luminous Editorial Details + Big Price Box (Zero Clipping Guaranteed) */}
-              <div className="col-span-5 h-full p-[36px] flex flex-col justify-between bg-white overflow-hidden">
-                <div className="min-h-0">
-                  <div className="w-[52px] h-[5px] rounded-full mv-tricolor-bar mb-[16px]" />
-
-                  <p className="text-[17px] font-extrabold uppercase tracking-[0.16em] text-[#9A6700] mb-[8px]">
-                    {currentCategory.title}
-                  </p>
-
-                  <h1 className="text-[48px] font-black tracking-tight text-[#141210] leading-[1.05] mb-[14px]">
-                    {currentDish.name}
-                  </h1>
-
-                  <p className="text-[22px] font-medium text-stone-600 leading-[1.32] line-clamp-3 mb-[20px]">
-                    {currentDish.shortDescription}
-                  </p>
-
-                  {/* Clean Ingredients Chips (Capped to 3 for clean rhythm) */}
-                  <div className="flex flex-wrap gap-[8px] mb-[18px]">
-                    {currentDish.ingredients.slice(0, 3).map((ing) => (
-                      <span
-                        key={ing}
-                        className="px-[14px] py-[7px] rounded-[11px] bg-[#FAF9F6] border border-stone-200/90 text-[16px] font-bold text-stone-700"
-                      >
-                        {ing}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Verified Customer Praise Quote if dish-specific */}
-                  {currentDish.googleReview?.isDishSpecific && (
-                    <div className="p-[14px] rounded-[16px] bg-amber-50/70 border border-amber-200/80">
-                      <p className="text-[16px] italic font-medium text-stone-800 leading-snug line-clamp-2">
-                        <MessageSquareQuote className="inline w-[16px] h-[16px] text-[#B47B09] mr-[6px] -mt-[3px]" />
-                        &ldquo;{currentDish.googleReview.quote}&rdquo;
+                      <p className="text-[36px] font-black text-white leading-tight line-clamp-2 drop-shadow-md">
+                        {dish.name}
+                      </p>
+                      <p className="text-[32px] font-black text-[#FFD200] tabular-nums mt-[10px] drop-shadow-md">
+                        {dish.priceLabel}
                       </p>
                     </div>
-                  )}
+                  </div>
+
+                  {/* ACTIVE PROTAGONIST SPLIT LAYOUT (1276px x 736px) */}
+                  <div className="w-full h-full grid grid-cols-12">
+                    {/* Left 55%: Full-Height AI-Enhanced Dish Photo in Smooth Motion */}
+                    <div className="col-span-7 relative h-full overflow-hidden bg-[#141210]">
+                      <img
+                        src={`/images/mi-valle/${dish.imageFile}`}
+                        alt={dish.name}
+                        loading="eager"
+                        className={`w-full h-full object-cover object-center brightness-[1.03] saturate-[1.06] ${
+                          isActive ? getMotionClass(dish.motionPreset) : ''
+                        } ${!isActive || effectivelyPaused ? 'mv-paused' : ''}`}
+                      />
+
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0"
+                        style={{
+                          background:
+                            'linear-gradient(180deg, rgba(11,11,13,0.28) 0%, rgba(11,11,13,0) 35%, rgba(11,11,13,0.34) 100%)',
+                        }}
+                      />
+
+                      {/* ★ RECOMENDADO Ribbon on Featured / Recommended Dishes */}
+                      {dishRecommended && (
+                        <div className="absolute top-[30px] left-[30px]">
+                          <span
+                            data-testid={
+                              isActive ? 'tv-recommended-badge' : undefined
+                            }
+                            className="inline-flex items-center gap-[10px] px-[24px] py-[11px] rounded-full bg-[#CE1126] text-white text-[21px] font-black uppercase tracking-[0.12em] shadow-[0_12px_30px_rgba(206,17,38,0.45)] border-[2px] border-white/85"
+                          >
+                            <Star className="w-[21px] h-[21px] text-[#FFD200] fill-[#FFD200]" />
+                            <span>RECOMENDADO</span>
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Right 45%: Crisp Luminous Editorial Details + Big Price Box (Zero Clipping Guaranteed) */}
+                    <div className="col-span-5 h-full p-[36px] flex flex-col justify-between bg-white overflow-hidden">
+                      <div className="min-h-0">
+                        <div className="w-[52px] h-[5px] rounded-full mv-tricolor-bar mb-[16px]" />
+
+                        <p className="text-[17px] font-extrabold uppercase tracking-[0.16em] text-[#9A6700] mb-[8px]">
+                          {currentCategory.title}
+                        </p>
+
+                        <h1 className="text-[48px] font-black tracking-tight text-[#141210] leading-[1.05] mb-[14px]">
+                          {dish.name}
+                        </h1>
+
+                        <p className="text-[22px] font-medium text-stone-600 leading-[1.32] line-clamp-3 mb-[20px]">
+                          {dish.shortDescription}
+                        </p>
+
+                        {/* Clean Ingredients Chips (Capped to 3 for clean rhythm) */}
+                        <div className="flex flex-wrap gap-[8px] mb-[18px]">
+                          {dish.ingredients.slice(0, 3).map((ing) => (
+                            <span
+                              key={ing}
+                              className="px-[14px] py-[7px] rounded-[11px] bg-[#FAF9F6] border border-stone-200/90 text-[16px] font-bold text-stone-700"
+                            >
+                              {ing}
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* Verified Customer Praise Quote if dish-specific */}
+                        {dish.googleReview?.isDishSpecific && (
+                          <div className="p-[14px] rounded-[16px] bg-amber-50/70 border border-amber-200/80">
+                            <p className="text-[16px] italic font-medium text-stone-800 leading-snug line-clamp-2">
+                              <MessageSquareQuote className="inline w-[16px] h-[16px] text-[#B47B09] mr-[6px] -mt-[3px]" />
+                              &ldquo;{dish.googleReview.quote}&rdquo;
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Big High-Contrast Price Block */}
+                      <div className="pt-[16px] border-t border-stone-200/80 flex items-center justify-between gap-[14px] shrink-0">
+                        <div className="min-w-0 flex-1">
+                          {dish.priceNote ? (
+                            <p className="text-[15px] font-semibold text-stone-500 leading-snug line-clamp-2">
+                              {dish.priceNote}
+                            </p>
+                          ) : (
+                            <p className="text-[16px] font-semibold text-stone-400">
+                              IVA incluido · Pídelo en barra
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="shrink-0 rounded-[20px] bg-[#141210] text-[#FFD200] px-[24px] py-[14px] shadow-[0_12px_28px_-8px_rgba(20,18,16,0.35)] text-center">
+                          <span className="block text-[40px] font-black tabular-nums tracking-tight leading-none whitespace-nowrap">
+                            {dish.priceLabel}
+                          </span>
+                          {dish.priceUnit && (
+                            <span className="block text-[15px] font-bold text-[#F6D36B] mt-[3px]">
+                              {dish.priceUnit}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-
-                {/* Big High-Contrast Price Block */}
-                <div className="pt-[16px] border-t border-stone-200/80 flex items-center justify-between gap-[14px] shrink-0">
-                  <div className="min-w-0 flex-1">
-                    {currentDish.priceNote ? (
-                      <p className="text-[15px] font-semibold text-stone-500 leading-snug line-clamp-2">
-                        {currentDish.priceNote}
-                      </p>
-                    ) : (
-                      <p className="text-[16px] font-semibold text-stone-400">
-                        IVA incluido · Pídelo en barra
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="shrink-0 rounded-[20px] bg-[#141210] text-[#FFD200] px-[24px] py-[14px] shadow-[0_12px_28px_-8px_rgba(20,18,16,0.35)] text-center">
-                    <span className="block text-[40px] font-black tabular-nums tracking-tight leading-none whitespace-nowrap">
-                      {currentDish.priceLabel}
-                    </span>
-                    {currentDish.priceUnit && (
-                      <span className="block text-[15px] font-bold text-[#F6D36B] mt-[3px]">
-                        {currentDish.priceUnit}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* RIGHT FLANKING PEEK CARD (Only if next product exists in this category!) */}
-            <div className="w-[250px] h-[660px] shrink-0 flex items-center justify-start">
-              {nextDish && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    advanceStory(true);
-                  }}
-                  data-testid="tv-peek-next"
-                  aria-label={`Siguiente: ${nextDish.name}`}
-                  className="relative w-full h-full rounded-[30px] overflow-hidden bg-[#141210] border-[2px] border-[#E5B53B]/70 opacity-75 hover:opacity-100 transition-all duration-500 ease-out shadow-[0_18px_46px_-14px_rgba(20,18,16,0.28)] cursor-pointer text-left"
-                >
-                  <img
-                    src={`/images/mi-valle/${nextDish.imageFile}`}
-                    alt={nextDish.name}
-                    loading="eager"
-                    className="w-full h-full object-cover object-center"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        'linear-gradient(180deg, rgba(11,11,13,0.42) 0%, rgba(11,11,13,0.12) 45%, rgba(11,11,13,0.92) 100%)',
-                    }}
-                  />
-                  <div className="absolute inset-x-[20px] bottom-[24px]">
-                    <p className="text-[24px] font-black text-white leading-tight line-clamp-2">
-                      {nextDish.name}
-                    </p>
-                    <p className="text-[22px] font-black text-[#FFD200] tabular-nums mt-[8px]">
-                      {nextDish.priceLabel}
-                    </p>
-                  </div>
-                </button>
-              )}
-            </div>
+              );
+            })}
           </div>
 
           {/* BOTTOM CLEAN PROMO / 2x1 BANNER (No QR, No "A continuación"!) */}
