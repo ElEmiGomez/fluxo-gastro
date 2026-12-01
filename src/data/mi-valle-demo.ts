@@ -317,9 +317,9 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     featured: true,
     isFeatured: true,
     imageFile: 'empanadas.jpg',
-    videoFile: 'empanadas.mp4',
+    videoFile: 'empanadas.mp4?v=2',
     media: {
-      videoUrl: '/videos/mi-valle/empanadas.mp4',
+      videoUrl: '/videos/mi-valle/empanadas.mp4?v=2',
       posterUrl: '/images/mi-valle/empanadas.jpg',
       aspectRatio: '9/16',
       focalPoint: 'center',
