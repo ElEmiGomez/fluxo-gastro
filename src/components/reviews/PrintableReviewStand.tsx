@@ -26,6 +26,7 @@ interface PrintableReviewStandProps {
   enableGatekeeper: boolean
   isDefaultTemplate?: boolean
   embedded?: boolean
+  defaultIncludeNfc?: boolean
 }
 
 function QrVectorSvg({
@@ -192,6 +193,26 @@ function FilledGoldStars({ sizePx = 15, gapPx = 3 }: { sizePx?: number; gapPx?: 
   )
 }
 
+function SingleGoldStar({ sizePx = 16, color = '#d97706' }: { sizePx?: number; color?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={sizePx}
+      height={sizePx}
+      aria-hidden="true"
+      style={{ display: 'block', flexShrink: 0 }}
+    >
+      <path
+        fill={color}
+        stroke={color}
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+        d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.12 6.5L12 17.4l-5.85 3.07 1.12-6.5-4.72-4.6 6.53-.95L12 2.5z"
+      />
+    </svg>
+  )
+}
+
 function DiscreetNfcIcon({ sizePx = 13, color = '#64748b' }: { sizePx?: number; color?: string }) {
   return (
     <svg
@@ -260,9 +281,11 @@ export function PrintableReviewStand({
   enableGatekeeper,
   isDefaultTemplate = false,
   embedded = false,
+  defaultIncludeNfc = false,
 }: PrintableReviewStandProps) {
   const [format, setFormat] = useState<'stand_10x15' | 'card_pvc'>('stand_10x15')
   const [language, setLanguage] = useState<'es' | 'gl' | 'bilingual'>('es')
+  const [includeNfc, setIncludeNfc] = useState<boolean>(defaultIncludeNfc)
   const [hideLogo, setHideLogo] = useState<boolean>(isDefaultTemplate || !logoUrl)
   const [showBackSide, setShowBackSide] = useState<boolean>(true)
   const [logoError, setLogoError] = useState<boolean>(false)
@@ -309,56 +332,104 @@ export function PrintableReviewStand({
         showLogo: showCircularLogo,
         language,
         isDefaultTemplate,
+        includeNfc,
       })
     } finally {
       setDownloading(null)
     }
   }
 
-  const copyText = {
-    es: {
-      thanks: 'GRACIAS',
-      subtitle: 'por ayudarnos a mejorar',
-      importance: 'Tu opinión es muy importante para nosotros',
-      nfcPrompt: 'Acerca tu móvil o escanea el QR',
-      backTitle: '¿CÓMO USARLO?',
-      backSubtitle: 'Deja tu reseña en 5 segundos',
-      stepNfcTitle: '1. Con NFC (sin abrir cámara)',
-      stepNfcDesc: 'Acerca la parte trasera de tu móvil al centro de la cara delantera y pulsa la notificación.',
-      stepNfcHint: 'iPhone: parte superior (cámara) · Android: centro trasero',
-      stepQrTitle: '2. Con Código QR (cámara)',
-      stepQrDesc: 'Abre la cámara de tu móvil, apunta al código QR de la cara delantera y toca el enlace.',
-      stepDone: 'Elige tus estrellas en Google y pulsa Publicar',
-    },
-    gl: {
-      thanks: 'GRAZAS',
-      subtitle: 'por axudarnos a mellorar',
-      importance: 'A túa opinión é moi importante para nós',
-      nfcPrompt: 'Achega o teu móbil ou escanea o QR',
-      backTitle: 'COMO USALO?',
-      backSubtitle: 'Deixa a túa reseña en 5 segundos',
-      stepNfcTitle: '1. Con NFC (sen abrir cámara)',
-      stepNfcDesc: 'Achega a parte traseira do teu móbil ao centro da cara dianteira e preme a notificación.',
-      stepNfcHint: 'iPhone: parte superior (cámara) · Android: centro traseiro',
-      stepQrTitle: '2. Con Código QR (cámara)',
-      stepQrDesc: 'Abre a cámara do teu móbil, apunta ao código QR da cara dianteira e toca a ligazón.',
-      stepDone: 'Elixe as túas estrelas en Google e preme Publicar',
-    },
-    bilingual: {
-      thanks: 'GRACIAS',
-      subtitle: 'por ayudarnos a mejorar · por axudarnos a mellorar',
-      importance: 'Tu opinión es muy importante para nosotros',
-      nfcPrompt: 'Acerca tu móvil o escanea el QR',
-      backTitle: '¿CÓMO USARLO? · COMO USALO?',
-      backSubtitle: '5 segundos · NFC o QR',
-      stepNfcTitle: '1. Acerca tu móvil (NFC)',
-      stepNfcDesc: 'Toca el centro delantero con tu teléfono desbloqueado (iPhone arriba · Android centro) y abre el aviso.',
-      stepNfcHint: 'Sin abrir apps · Sen abrir apps',
-      stepQrTitle: '2. Escanea el QR (Cámara)',
-      stepQrDesc: 'Abre la cámara, apunta al QR delantero y pulsa el enlace de Google Maps.',
-      stepDone: 'Valora tu visita y pulsa Publicar · Grazas!',
-    },
-  }[language]
+  const copyText = (
+    !includeNfc
+      ? {
+          es: {
+            thanks: 'GRACIAS',
+            subtitle: 'por ayudarnos a mejorar',
+            importance: 'Tu opinión es muy importante para nosotros',
+            actionPrompt: 'Escanea el código QR con tu cámara',
+            backTitle: '¿CÓMO USARLO?',
+            backSubtitle: 'Deja tu reseña en 5 segundos',
+            step1Title: '1. Abre la cámara de tu móvil',
+            step1Desc: 'Apunta al código QR de la cara delantera hasta que aparezca el enlace en pantalla.',
+            step1Hint: 'Sin instalar apps · Compatible con iPhone y Android',
+            step2Title: '2. Toca el enlace y valora',
+            step2Desc: 'Pulsa la notificación de Google Maps, elige tus estrellas y comparte tu experiencia.',
+            stepDone: 'Elige tus estrellas en Google y pulsa Publicar',
+          },
+          gl: {
+            thanks: 'GRAZAS',
+            subtitle: 'por axudarnos a mellorar',
+            importance: 'A túa opinión é moi importante para nós',
+            actionPrompt: 'Escanea o código QR coa túa cámara',
+            backTitle: 'COMO USALO?',
+            backSubtitle: 'Deixa a túa reseña en 5 segundos',
+            step1Title: '1. Abre a cámara do teu móbil',
+            step1Desc: 'Apunta ao código QR da cara dianteira ata que apareza a ligazón na pantalla.',
+            step1Hint: 'Sen instalar apps · Compatible con iPhone e Android',
+            step2Title: '2. Toca a ligazón e valora',
+            step2Desc: 'Preme a notificación de Google Maps, elixe as túas estrelas e comparte a túa experiencia.',
+            stepDone: 'Elixe as túas estrelas en Google e preme Publicar',
+          },
+          bilingual: {
+            thanks: 'GRACIAS',
+            subtitle: 'por ayudarnos a mejorar · por axudarnos a mellorar',
+            importance: 'Tu opinión es muy importante para nosotros',
+            actionPrompt: 'Escanea el QR · Escanea o QR',
+            backTitle: '¿CÓMO USARLO? · COMO USALO?',
+            backSubtitle: '5 segundos · Código QR',
+            step1Title: '1. Abre la cámara · Abre a cámara',
+            step1Desc: 'Apunta al código QR delantero con tu móvil hasta que aparezca el enlace.',
+            step1Hint: 'Sin instalar apps · Sen instalar apps',
+            step2Title: '2. Toca el enlace y publica',
+            step2Desc: 'Abre Google Maps, elige tus estrellas y pulsa Publicar.',
+            stepDone: 'Valora tu visita y pulsa Publicar · Grazas!',
+          },
+        }
+      : {
+          es: {
+            thanks: 'GRACIAS',
+            subtitle: 'por ayudarnos a mejorar',
+            importance: 'Tu opinión es muy importante para nosotros',
+            actionPrompt: 'Acerca tu móvil o escanea el QR',
+            backTitle: '¿CÓMO USARLO?',
+            backSubtitle: 'Deja tu reseña en 5 segundos',
+            step1Title: '1. Con NFC (sin abrir cámara)',
+            step1Desc: 'Acerca la parte trasera de tu móvil al centro de la cara delantera y pulsa la notificación.',
+            step1Hint: 'iPhone: parte superior (cámara) · Android: centro trasero',
+            step2Title: '2. Con Código QR (cámara)',
+            step2Desc: 'Abre la cámara de tu móvil, apunta al código QR de la cara delantera y toca el enlace.',
+            stepDone: 'Elige tus estrellas en Google y pulsa Publicar',
+          },
+          gl: {
+            thanks: 'GRAZAS',
+            subtitle: 'por axudarnos a mellorar',
+            importance: 'A túa opinión é moi importante para nós',
+            actionPrompt: 'Achega o teu móbil ou escanea o QR',
+            backTitle: 'COMO USALO?',
+            backSubtitle: 'Deixa a túa reseña en 5 segundos',
+            step1Title: '1. Con NFC (sen abrir cámara)',
+            step1Desc: 'Achega a parte traseira do teu móbil ao centro da cara dianteira e preme a notificación.',
+            step1Hint: 'iPhone: parte superior (cámara) · Android: centro traseiro',
+            step2Title: '2. Con Código QR (cámara)',
+            step2Desc: 'Abre a cámara do teu móbil, apunta ao código QR da cara dianteira e toca a ligazón.',
+            stepDone: 'Elixe as túas estrelas en Google e preme Publicar',
+          },
+          bilingual: {
+            thanks: 'GRACIAS',
+            subtitle: 'por ayudarnos a mejorar · por axudarnos a mellorar',
+            importance: 'Tu opinión es muy importante para nosotros',
+            actionPrompt: 'Acerca tu móvil o escanea el QR',
+            backTitle: '¿CÓMO USARLO? · COMO USALO?',
+            backSubtitle: '5 segundos · NFC o QR',
+            step1Title: '1. Acerca tu móvil (NFC)',
+            step1Desc: 'Toca el centro delantero con tu teléfono desbloqueado (iPhone arriba · Android centro) y abre el aviso.',
+            step1Hint: 'Sin abrir apps · Sen abrir apps',
+            step2Title: '2. Escanea el QR (Cámara)',
+            step2Desc: 'Abre la cámara, apunta al QR delantero y pulsa el enlace de Google Maps.',
+            stepDone: 'Valora tu visita y pulsa Publicar · Grazas!',
+          },
+        }
+  )[language]
 
   return (
     <div
@@ -391,7 +462,8 @@ export function PrintableReviewStand({
         <div className="flex flex-col gap-3.5 pb-4 border-b border-slate-100">
           <div>
             <h1 className="text-base sm:text-lg font-black text-slate-900 leading-tight">
-              Expositor Minimalista NFC + QR — {isDefaultTemplate ? 'Versión Predeterminada' : restaurantName}
+              {includeNfc ? 'Expositor Minimalista NFC + QR' : 'Expositor Minimalista Solo QR'} —{' '}
+              {isDefaultTemplate ? 'Versión Predeterminada' : restaurantName}
             </h1>
             <p className="text-xs text-slate-500 mt-1">
               {city ? `${city} · ` : ''}Modo activo:{' '}
@@ -578,14 +650,55 @@ export function PrintableReviewStand({
               </button>
             </div>
           </div>
+
+          {/* 5. Tecnología en el diseño (Solo QR vs QR + NFC) */}
+          <div className="space-y-1.5 md:col-span-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Tecnología mostrada en el diseño
+            </label>
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200">
+              <button
+                type="button"
+                onClick={() => setIncludeNfc(false)}
+                className={`h-9 px-3 rounded-lg text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                  !includeNfc
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                }`}
+              >
+                <QrCode className="w-3.5 h-3.5 shrink-0" />
+                <span>Solo QR (sin NFC)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIncludeNfc(true)}
+                className={`h-9 px-3 rounded-lg text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                  includeNfc
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                }`}
+              >
+                <Smartphone className="w-3.5 h-3.5 shrink-0" />
+                <span>QR + NFC</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Enlace exacto para grabar en el chip NFC con NFC Tools */}
+        {/* Enlace exacto codificado en el QR / chip NFC */}
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-              <Smartphone className="w-4 h-4 text-blue-600 shrink-0" />
-              <span>URL exacta para grabar en el chip NFC (app NFC Tools)</span>
+              {includeNfc ? (
+                <Smartphone className="w-4 h-4 text-blue-600 shrink-0" />
+              ) : (
+                <QrCode className="w-4 h-4 text-blue-600 shrink-0" />
+              )}
+              <span>
+                {includeNfc
+                  ? 'URL exacta para grabar en el chip NFC (app NFC Tools)'
+                  : 'URL exacta codificada en el Código QR'}
+              </span>
             </span>
             {!isDefaultTemplate && (
               <a
@@ -760,7 +873,11 @@ export function PrintableReviewStand({
                   gap: '6px',
                 }}
               >
-                <DiscreetNfcIcon sizePx={16} color="#475569" />
+                {includeNfc ? (
+                  <DiscreetNfcIcon sizePx={16} color="#475569" />
+                ) : (
+                  <QrCode style={{ width: '15px', height: '15px', color: '#475569', flexShrink: 0 }} />
+                )}
                 <span
                   style={{
                     fontSize: '12.5px',
@@ -770,7 +887,7 @@ export function PrintableReviewStand({
                     letterSpacing: '0.01em',
                   }}
                 >
-                  {copyText.nfcPrompt}
+                  {copyText.actionPrompt}
                 </span>
               </div>
             </div>
@@ -844,7 +961,7 @@ export function PrintableReviewStand({
                 </p>
               </div>
 
-              {/* Dos bloques de instrucciones claras: NFC + QR */}
+              {/* Dos bloques de instrucciones claras */}
               <div
                 style={{
                   width: '100%',
@@ -856,7 +973,7 @@ export function PrintableReviewStand({
                   marginBottom: '2mm',
                 }}
               >
-                {/* Método 1: NFC */}
+                {/* Paso 1 */}
                 <div
                   style={{
                     borderRadius: '12px',
@@ -878,21 +995,25 @@ export function PrintableReviewStand({
                         flexShrink: 0,
                       }}
                     >
-                      <DiscreetNfcIcon sizePx={16} color="#1d4ed8" />
+                      {includeNfc ? (
+                        <DiscreetNfcIcon sizePx={16} color="#1d4ed8" />
+                      ) : (
+                        <QrCode style={{ width: '16px', height: '16px', color: '#1d4ed8' }} />
+                      )}
                     </span>
                     <strong style={{ fontSize: '14px', color: '#0f172a', fontWeight: 800 }}>
-                      {copyText.stepNfcTitle}
+                      {copyText.step1Title}
                     </strong>
                   </div>
                   <p style={{ margin: 0, fontSize: '12.2px', lineHeight: 1.4, color: '#1e293b' }}>
-                    {copyText.stepNfcDesc}
+                    {copyText.step1Desc}
                   </p>
                   <p style={{ margin: '2mm 0 0 0', fontSize: '10.5px', lineHeight: 1.35, color: '#475569', fontWeight: 600 }}>
-                    {copyText.stepNfcHint}
+                    {copyText.step1Hint}
                   </p>
                 </div>
 
-                {/* Método 2: QR */}
+                {/* Paso 2 */}
                 <div
                   style={{
                     borderRadius: '12px',
@@ -914,14 +1035,18 @@ export function PrintableReviewStand({
                         flexShrink: 0,
                       }}
                     >
-                      <QrCode style={{ width: '16px', height: '16px', color: '#b45309' }} />
+                      {includeNfc ? (
+                        <QrCode style={{ width: '16px', height: '16px', color: '#b45309' }} />
+                      ) : (
+                        <SingleGoldStar sizePx={16} color="#d97706" />
+                      )}
                     </span>
                     <strong style={{ fontSize: '14px', color: '#0f172a', fontWeight: 800 }}>
-                      {copyText.stepQrTitle}
+                      {copyText.step2Title}
                     </strong>
                   </div>
                   <p style={{ margin: 0, fontSize: '12.2px', lineHeight: 1.4, color: '#1e293b' }}>
-                    {copyText.stepQrDesc}
+                    {copyText.step2Desc}
                   </p>
                 </div>
               </div>
@@ -1070,7 +1195,11 @@ export function PrintableReviewStand({
                   gap: '4px',
                 }}
               >
-                <DiscreetNfcIcon sizePx={11} color="#475569" />
+                {includeNfc ? (
+                  <DiscreetNfcIcon sizePx={11} color="#475569" />
+                ) : (
+                  <QrCode style={{ width: '10px', height: '10px', color: '#475569', flexShrink: 0 }} />
+                )}
                 <span
                   style={{
                     fontSize: '8.5px',
@@ -1079,7 +1208,7 @@ export function PrintableReviewStand({
                     color: '#334155',
                   }}
                 >
-                  {copyText.nfcPrompt}
+                  {copyText.actionPrompt}
                 </span>
               </div>
             </div>
@@ -1138,15 +1267,23 @@ export function PrintableReviewStand({
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2mm' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '5px' }}>
-                  <DiscreetNfcIcon sizePx={12} color="#1d4ed8" />
+                  {includeNfc ? (
+                    <DiscreetNfcIcon sizePx={12} color="#1d4ed8" />
+                  ) : (
+                    <QrCode style={{ width: '12px', height: '12px', color: '#1d4ed8', flexShrink: 0, marginTop: '1px' }} />
+                  )}
                   <p style={{ margin: 0, fontSize: '8.8px', lineHeight: 1.32, color: '#1e293b' }}>
-                    <strong style={{ color: '#0f172a' }}>{copyText.stepNfcTitle}:</strong> {copyText.stepNfcDesc}
+                    <strong style={{ color: '#0f172a' }}>{copyText.step1Title}:</strong> {copyText.step1Desc}
                   </p>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '5px' }}>
-                  <QrCode style={{ width: '12px', height: '12px', color: '#b45309', flexShrink: 0, marginTop: '1px' }} />
+                  {includeNfc ? (
+                    <QrCode style={{ width: '12px', height: '12px', color: '#b45309', flexShrink: 0, marginTop: '1px' }} />
+                  ) : (
+                    <SingleGoldStar sizePx={12} color="#d97706" />
+                  )}
                   <p style={{ margin: 0, fontSize: '8.8px', lineHeight: 1.32, color: '#1e293b' }}>
-                    <strong style={{ color: '#0f172a' }}>{copyText.stepQrTitle}:</strong> {copyText.stepQrDesc}
+                    <strong style={{ color: '#0f172a' }}>{copyText.step2Title}:</strong> {copyText.step2Desc}
                   </p>
                 </div>
               </div>

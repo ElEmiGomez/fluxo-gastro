@@ -16,6 +16,7 @@ export interface ReviewStandCanvasOptions {
   showLogo: boolean
   language: ReviewStandLanguage
   isDefaultTemplate?: boolean
+  includeNfc?: boolean
 }
 
 // 300 DPI: 1 mm = 11.811 px
@@ -32,48 +33,95 @@ const A4_LANDSCAPE_H = mm(210) // 2480 px
 
 const FONT_SANS = '"Inter", "Segoe UI", system-ui, -apple-system, sans-serif'
 
-function getCopy(language: ReviewStandLanguage) {
+function getCopy(language: ReviewStandLanguage, includeNfc: boolean) {
+  if (!includeNfc) {
+    return {
+      es: {
+        thanks: 'GRACIAS',
+        subtitle: 'por ayudarnos a mejorar',
+        importance: 'Tu opinión es muy importante para nosotros',
+        actionPrompt: 'Escanea el código QR con tu cámara',
+        backTitle: '¿CÓMO USARLO?',
+        backSubtitle: 'Deja tu reseña en 5 segundos',
+        step1Title: '1. Abre la cámara de tu móvil',
+        step1Desc: 'Apunta al código QR de la cara delantera hasta que aparezca el enlace en pantalla.',
+        step1Hint: 'Sin instalar apps · Compatible con iPhone y Android',
+        step2Title: '2. Toca el enlace y valora',
+        step2Desc: 'Pulsa la notificación de Google Maps, elige tus estrellas y comparte tu experiencia.',
+        stepDone: 'Elige tus estrellas en Google y pulsa Publicar',
+      },
+      gl: {
+        thanks: 'GRAZAS',
+        subtitle: 'por axudarnos a mellorar',
+        importance: 'A túa opinión é moi importante para nós',
+        actionPrompt: 'Escanea o código QR coa túa cámara',
+        backTitle: 'COMO USALO?',
+        backSubtitle: 'Deixa a túa reseña en 5 segundos',
+        step1Title: '1. Abre a cámara do teu móbil',
+        step1Desc: 'Apunta ao código QR da cara dianteira ata que apareza a ligazón na pantalla.',
+        step1Hint: 'Sen instalar apps · Compatible con iPhone e Android',
+        step2Title: '2. Toca a ligazón e valora',
+        step2Desc: 'Preme a notificación de Google Maps, elixe as túas estrelas e comparte a túa experiencia.',
+        stepDone: 'Elixe as túas estrelas en Google e preme Publicar',
+      },
+      bilingual: {
+        thanks: 'GRACIAS',
+        subtitle: 'por ayudarnos a mejorar · por axudarnos a mellorar',
+        importance: 'Tu opinión es muy importante para nosotros',
+        actionPrompt: 'Escanea el QR · Escanea o QR',
+        backTitle: '¿CÓMO USARLO? · COMO USALO?',
+        backSubtitle: '5 segundos · Código QR',
+        step1Title: '1. Abre la cámara · Abre a cámara',
+        step1Desc: 'Apunta al código QR delantero con tu móvil hasta que aparezca el enlace.',
+        step1Hint: 'Sin instalar apps · Sen instalar apps',
+        step2Title: '2. Toca el enlace y publica',
+        step2Desc: 'Abre Google Maps, elige tus estrellas y pulsa Publicar.',
+        stepDone: 'Valora tu visita y pulsa Publicar · Grazas!',
+      },
+    }[language]
+  }
+
   return {
     es: {
       thanks: 'GRACIAS',
       subtitle: 'por ayudarnos a mejorar',
       importance: 'Tu opinión es muy importante para nosotros',
-      nfcPrompt: 'Acerca tu móvil o escanea el QR',
+      actionPrompt: 'Acerca tu móvil o escanea el QR',
       backTitle: '¿CÓMO USARLO?',
       backSubtitle: 'Deja tu reseña en 5 segundos',
-      stepNfcTitle: '1. Con NFC (sin abrir cámara)',
-      stepNfcDesc: 'Acerca la parte trasera de tu móvil al centro de la cara delantera y pulsa la notificación.',
-      stepNfcHint: 'iPhone: parte superior (cámara) · Android: centro trasero',
-      stepQrTitle: '2. Con Código QR (cámara)',
-      stepQrDesc: 'Abre la cámara de tu móvil, apunta al código QR de la cara delantera y toca el enlace.',
+      step1Title: '1. Con NFC (sin abrir cámara)',
+      step1Desc: 'Acerca la parte trasera de tu móvil al centro de la cara delantera y pulsa la notificación.',
+      step1Hint: 'iPhone: parte superior (cámara) · Android: centro trasero',
+      step2Title: '2. Con Código QR (cámara)',
+      step2Desc: 'Abre la cámara de tu móvil, apunta al código QR de la cara delantera y toca el enlace.',
       stepDone: 'Elige tus estrellas en Google y pulsa Publicar',
     },
     gl: {
       thanks: 'GRAZAS',
       subtitle: 'por axudarnos a mellorar',
       importance: 'A túa opinión é moi importante para nós',
-      nfcPrompt: 'Achega o teu móbil ou escanea o QR',
+      actionPrompt: 'Achega o teu móbil ou escanea o QR',
       backTitle: 'COMO USALO?',
       backSubtitle: 'Deixa a túa reseña en 5 segundos',
-      stepNfcTitle: '1. Con NFC (sen abrir cámara)',
-      stepNfcDesc: 'Achega a parte traseira do teu móbil ao centro da cara dianteira e preme a notificación.',
-      stepNfcHint: 'iPhone: parte superior (cámara) · Android: centro traseiro',
-      stepQrTitle: '2. Con Código QR (cámara)',
-      stepQrDesc: 'Abre a cámara do teu móbil, apunta ao código QR da cara dianteira e toca a ligazón.',
+      step1Title: '1. Con NFC (sen abrir cámara)',
+      step1Desc: 'Achega a parte traseira do teu móbil ao centro da cara dianteira e preme a notificación.',
+      step1Hint: 'iPhone: parte superior (cámara) · Android: centro traseiro',
+      step2Title: '2. Con Código QR (cámara)',
+      step2Desc: 'Abre a cámara do teu móbil, apunta ao código QR da cara dianteira e toca a ligazón.',
       stepDone: 'Elixe as túas estrelas en Google e preme Publicar',
     },
     bilingual: {
       thanks: 'GRACIAS',
       subtitle: 'por ayudarnos a mejorar · por axudarnos a mellorar',
       importance: 'Tu opinión es muy importante para nosotros',
-      nfcPrompt: 'Acerca tu móvil o escanea el QR',
+      actionPrompt: 'Acerca tu móvil o escanea el QR',
       backTitle: '¿CÓMO USARLO? · COMO USALO?',
       backSubtitle: '5 segundos · NFC o QR',
-      stepNfcTitle: '1. Acerca tu móvil (NFC)',
-      stepNfcDesc: 'Toca el centro delantero con tu teléfono desbloqueado (iPhone arriba · Android centro) y abre el aviso.',
-      stepNfcHint: 'Sin abrir apps · Sen abrir apps',
-      stepQrTitle: '2. Escanea el QR (Cámara)',
-      stepQrDesc: 'Abre la cámara, apunta al QR delantero y pulsa el enlace de Google Maps.',
+      step1Title: '1. Acerca tu móvil (NFC)',
+      step1Desc: 'Toca el centro delantero con tu teléfono desbloqueado (iPhone arriba · Android centro) y abre el aviso.',
+      step1Hint: 'Sin abrir apps · Sen abrir apps',
+      step2Title: '2. Escanea el QR (Cámara)',
+      step2Desc: 'Abre la cámara, apunta al QR delantero y pulsa el enlace de Google Maps.',
       stepDone: 'Valora tu visita y pulsa Publicar · Grazas!',
     },
   }[language]
@@ -330,7 +378,8 @@ export async function renderStand10x15FrontCanvas(
   canvas.width = STAND_W
   canvas.height = STAND_H
   const ctx = canvas.getContext('2d')!
-  const copy = getCopy(opts.language)
+  const includeNfc = opts.includeNfc ?? false
+  const copy = getCopy(opts.language, includeNfc)
 
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, STAND_W, STAND_H)
@@ -402,18 +451,22 @@ export async function renderStand10x15FrontCanvas(
   ctx.textBaseline = 'top'
   ctx.fillText(copy.importance, cx, starsY + 50)
 
-  // Aviso NFC discreto
-  fitCanvasFont(ctx, copy.nfcPrompt, 600, 38, STAND_W - mm(16))
-  const nfcTextW = ctx.measureText(copy.nfcPrompt).width
-  const nfcIconSize = 40
-  const totalW = nfcIconSize + 14 + nfcTextW
+  // Aviso discreto inferior (Solo QR por defecto, o NFC + QR si está activado)
+  fitCanvasFont(ctx, copy.actionPrompt, 600, 38, STAND_W - mm(16))
+  const promptTextW = ctx.measureText(copy.actionPrompt).width
+  const promptIconSize = includeNfc ? 40 : 34
+  const totalW = promptIconSize + 14 + promptTextW
   const startX = cx - totalW / 2
-  const nfcY = starsY + 110
-  drawNfcIcon(ctx, startX, nfcY, nfcIconSize, '#475569')
+  const promptY = starsY + (includeNfc ? 110 : 113)
+  if (includeNfc) {
+    drawNfcIcon(ctx, startX, promptY, promptIconSize, '#475569')
+  } else {
+    drawQrMiniIcon(ctx, startX, promptY, promptIconSize, '#475569')
+  }
   ctx.fillStyle = '#334155'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
-  ctx.fillText(copy.nfcPrompt, startX + nfcIconSize + 14, nfcY + nfcIconSize / 2)
+  ctx.fillText(copy.actionPrompt, startX + promptIconSize + 14, promptY + promptIconSize / 2)
 
   return canvas
 }
@@ -425,7 +478,8 @@ export async function renderStand10x15BackCanvas(
   canvas.width = STAND_W
   canvas.height = STAND_H
   const ctx = canvas.getContext('2d')!
-  const copy = getCopy(opts.language)
+  const includeNfc = opts.includeNfc ?? false
+  const copy = getCopy(opts.language, includeNfc)
   const cx = STAND_W / 2
 
   ctx.fillStyle = '#ffffff'
@@ -480,12 +534,12 @@ export async function renderStand10x15BackCanvas(
   const bottomPad = 36
 
   ctx.font = `500 ${descFontSize}px ${FONT_SANS}`
-  const nfcDescLines = getWrappedLines(ctx, copy.stepNfcDesc, innerTextMaxW)
-  const qrDescLines = getWrappedLines(ctx, copy.stepQrDesc, innerTextMaxW)
+  const step1DescLines = getWrappedLines(ctx, copy.step1Desc, innerTextMaxW)
+  const step2DescLines = getWrappedLines(ctx, copy.step2Desc, innerTextMaxW)
 
   const card1H =
-    headerBlockH + nfcDescLines.length * descLineH + 14 + hintFontSize + bottomPad
-  const card2H = headerBlockH + qrDescLines.length * descLineH + bottomPad
+    headerBlockH + step1DescLines.length * descLineH + 14 + hintFontSize + bottomPad
+  const card2H = headerBlockH + step2DescLines.length * descLineH + bottomPad
   const cardGap = mm(5.5)
   const stackH = card1H + cardGap + card2H
 
@@ -497,7 +551,7 @@ export async function renderStand10x15BackCanvas(
     Math.round(windowTop + Math.max(0, windowBottom - windowTop - stackH) / 2)
   )
 
-  // Paso 1: NFC
+  // Paso 1
   drawRoundedRect(ctx, padX, card1Y, cardW, card1H, 28)
   ctx.fillStyle = '#f8fafc'
   ctx.fill()
@@ -509,20 +563,24 @@ export async function renderStand10x15BackCanvas(
   ctx.arc(padX + 68, card1Y + 66, 33, 0, Math.PI * 2)
   ctx.fillStyle = '#dbeafe'
   ctx.fill()
-  drawNfcIcon(ctx, padX + 47, card1Y + 45, 42, '#1d4ed8')
+  if (includeNfc) {
+    drawNfcIcon(ctx, padX + 47, card1Y + 45, 42, '#1d4ed8')
+  } else {
+    drawQrMiniIcon(ctx, padX + 51, card1Y + 49, 34, '#1d4ed8')
+  }
 
   ctx.fillStyle = '#0f172a'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
-  fitCanvasFont(ctx, copy.stepNfcTitle, 800, titleFontSize, cardW - 150)
-  ctx.fillText(copy.stepNfcTitle, padX + 120, card1Y + 66)
+  fitCanvasFont(ctx, copy.step1Title, 800, titleFontSize, cardW - 150)
+  ctx.fillText(copy.step1Title, padX + 120, card1Y + 66)
 
   ctx.fillStyle = '#1e293b'
   ctx.textBaseline = 'top'
   ctx.font = `500 ${descFontSize}px ${FONT_SANS}`
   const afterDescY = drawWrappedText(
     ctx,
-    copy.stepNfcDesc,
+    copy.step1Desc,
     padX + innerPadX,
     card1Y + headerBlockH,
     innerTextMaxW,
@@ -530,10 +588,10 @@ export async function renderStand10x15BackCanvas(
   )
 
   ctx.fillStyle = '#475569'
-  fitCanvasFont(ctx, copy.stepNfcHint, 600, hintFontSize, innerTextMaxW)
-  ctx.fillText(copy.stepNfcHint, padX + innerPadX, afterDescY + 12)
+  fitCanvasFont(ctx, copy.step1Hint, 600, hintFontSize, innerTextMaxW)
+  ctx.fillText(copy.step1Hint, padX + innerPadX, afterDescY + 12)
 
-  // Paso 2: QR
+  // Paso 2
   const card2Y = card1Y + card1H + cardGap
   drawRoundedRect(ctx, padX, card2Y, cardW, card2H, 28)
   ctx.fillStyle = '#f8fafc'
@@ -546,20 +604,24 @@ export async function renderStand10x15BackCanvas(
   ctx.arc(padX + 68, card2Y + 66, 33, 0, Math.PI * 2)
   ctx.fillStyle = '#fef3c7'
   ctx.fill()
-  drawQrMiniIcon(ctx, padX + 51, card2Y + 49, 34, '#b45309')
+  if (includeNfc) {
+    drawQrMiniIcon(ctx, padX + 51, card2Y + 49, 34, '#b45309')
+  } else {
+    drawStar(ctx, padX + 68, card2Y + 66, 19, '#d97706')
+  }
 
   ctx.fillStyle = '#0f172a'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
-  fitCanvasFont(ctx, copy.stepQrTitle, 800, titleFontSize, cardW - 150)
-  ctx.fillText(copy.stepQrTitle, padX + 120, card2Y + 66)
+  fitCanvasFont(ctx, copy.step2Title, 800, titleFontSize, cardW - 150)
+  ctx.fillText(copy.step2Title, padX + 120, card2Y + 66)
 
   ctx.fillStyle = '#1e293b'
   ctx.textBaseline = 'top'
   ctx.font = `500 ${descFontSize}px ${FONT_SANS}`
   drawWrappedText(
     ctx,
-    copy.stepQrDesc,
+    copy.step2Desc,
     padX + innerPadX,
     card2Y + headerBlockH,
     innerTextMaxW,
@@ -600,7 +662,8 @@ export async function renderPvcFrontCanvas(
   canvas.width = PVC_W
   canvas.height = PVC_H
   const ctx = canvas.getContext('2d')!
-  const copy = getCopy(opts.language)
+  const includeNfc = opts.includeNfc ?? false
+  const copy = getCopy(opts.language, includeNfc)
 
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, PVC_W, PVC_H)
@@ -650,12 +713,17 @@ export async function renderPvcFrontCanvas(
   const qrMatrix = getQrMatrix(opts.targetUrl)
   drawQrMatrix(ctx, qrMatrix, ringCx - qrSize / 2, ringCy - qrSize / 2, qrSize)
 
-  const nfcY = PVC_H - mm(9.5)
-  drawNfcIcon(ctx, padX, nfcY, 32, '#475569')
+  const promptY = PVC_H - mm(9.5)
+  if (includeNfc) {
+    drawNfcIcon(ctx, padX, promptY, 32, '#475569')
+  } else {
+    drawQrMiniIcon(ctx, padX, promptY + 3, 26, '#475569')
+  }
   ctx.fillStyle = '#334155'
-  fitCanvasFont(ctx, copy.nfcPrompt, 600, 24, ringCx - ringR - (padX + 54))
+  const textOffsetX = includeNfc ? 40 : 36
+  fitCanvasFont(ctx, copy.actionPrompt, 600, 24, ringCx - ringR - (padX + textOffsetX + 14))
   ctx.textBaseline = 'middle'
-  ctx.fillText(copy.nfcPrompt, padX + 40, nfcY + 16)
+  ctx.fillText(copy.actionPrompt, padX + textOffsetX, promptY + 16)
 
   return canvas
 }
@@ -667,7 +735,8 @@ export async function renderPvcBackCanvas(
   canvas.width = PVC_W
   canvas.height = PVC_H
   const ctx = canvas.getContext('2d')!
-  const copy = getCopy(opts.language)
+  const includeNfc = opts.includeNfc ?? false
+  const copy = getCopy(opts.language, includeNfc)
 
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, PVC_W, PVC_H)
@@ -689,18 +758,18 @@ export async function renderPvcBackCanvas(
 
   ctx.fillStyle = '#0f172a'
   ctx.font = `700 28px ${FONT_SANS}`
-  ctx.fillText(copy.stepNfcTitle, padX, mm(14))
+  ctx.fillText(copy.step1Title, padX, mm(14))
   ctx.fillStyle = '#334155'
   ctx.font = `500 24px ${FONT_SANS}`
-  const afterPvcNfcY = drawWrappedText(ctx, copy.stepNfcDesc, padX, mm(18.8), PVC_W - padX * 2, 31)
+  const afterPvcStep1Y = drawWrappedText(ctx, copy.step1Desc, padX, mm(18.8), PVC_W - padX * 2, 31)
 
-  const step2TitleY = Math.max(mm(31), afterPvcNfcY + 14)
+  const step2TitleY = Math.max(mm(31), afterPvcStep1Y + 14)
   ctx.fillStyle = '#0f172a'
   ctx.font = `700 28px ${FONT_SANS}`
-  ctx.fillText(copy.stepQrTitle, padX, step2TitleY)
+  ctx.fillText(copy.step2Title, padX, step2TitleY)
   ctx.fillStyle = '#334155'
   ctx.font = `500 24px ${FONT_SANS}`
-  drawWrappedText(ctx, copy.stepQrDesc, padX, step2TitleY + mm(4.8), PVC_W - padX * 2, 31)
+  drawWrappedText(ctx, copy.step2Desc, padX, step2TitleY + mm(4.8), PVC_W - padX * 2, 31)
 
   const lineY = PVC_H - mm(9.5)
   ctx.strokeStyle = '#e2e8f0'
