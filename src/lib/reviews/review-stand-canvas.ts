@@ -427,10 +427,10 @@ export async function renderStand10x15FrontCanvas(
   ctx.fillText(copy.subtitle, cx, subTopY)
   const headerBottomY = subTopY + subSize + 8
 
-  // Bloque inferior (respetando >= 17 mm libres abajo para peana de madera)
+  // Bloque inferior (espaciado armónico respetando >= 16 mm libres abajo para peana de madera)
   const starsY = STAND_H - mm(36.5)
-  const starR = 33
-  drawStarsRow(ctx, cx, starsY, starR, 16)
+  const starR = 34
+  drawStarsRow(ctx, cx, starsY, starR, 18)
   const starsTopY = starsY - starR
 
   // Aro Google + QR centrado exactamente entre la cabecera y las 5 estrellas
@@ -445,19 +445,21 @@ export async function renderStand10x15FrontCanvas(
   const qrMatrix = getQrMatrix(opts.targetUrl)
   drawQrMatrix(ctx, qrMatrix, cx - qrSize / 2, ringCy - qrSize / 2, qrSize)
 
+  const importanceY = starsY + 90
   ctx.fillStyle = '#0f172a'
   fitCanvasFont(ctx, copy.importance, 600, 44, STAND_W - mm(12))
   ctx.textAlign = 'center'
   ctx.textBaseline = 'top'
-  ctx.fillText(copy.importance, cx, starsY + 50)
+  ctx.fillText(copy.importance, cx, importanceY)
 
   // Aviso discreto inferior (Solo QR por defecto, o NFC + QR si está activado)
   fitCanvasFont(ctx, copy.actionPrompt, 600, 38, STAND_W - mm(16))
   const promptTextW = ctx.measureText(copy.actionPrompt).width
-  const promptIconSize = includeNfc ? 40 : 34
-  const totalW = promptIconSize + 14 + promptTextW
+  const promptIconSize = includeNfc ? 40 : 38
+  const iconTextGap = 16
+  const totalW = promptIconSize + iconTextGap + promptTextW
   const startX = cx - totalW / 2
-  const promptY = starsY + (includeNfc ? 110 : 113)
+  const promptY = importanceY + 108
   if (includeNfc) {
     drawNfcIcon(ctx, startX, promptY, promptIconSize, '#475569')
   } else {
@@ -466,7 +468,7 @@ export async function renderStand10x15FrontCanvas(
   ctx.fillStyle = '#334155'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
-  ctx.fillText(copy.actionPrompt, startX + promptIconSize + 14, promptY + promptIconSize / 2)
+  ctx.fillText(copy.actionPrompt, startX + promptIconSize + iconTextGap, promptY + promptIconSize / 2)
 
   return canvas
 }

@@ -750,7 +750,7 @@ export function PrintableReviewStand({
               fontSize: '16px',
               boxSizing: 'border-box',
               paddingTop: showCircularLogo ? '5.5mm' : '9mm',
-              paddingBottom: '17mm',
+              paddingBottom: '15.5mm',
               paddingLeft: '6mm',
               paddingRight: '6mm',
               display: 'flex',
@@ -837,12 +837,12 @@ export function PrintableReviewStand({
                 marginBottom: '1mm',
               }}
             >
-              <GoogleFourColorRing diameterMm={68} strokePx={8}>
-                <QrVectorSvg value={targetUrl} sizeMm={39} />
+              <GoogleFourColorRing diameterMm={63} strokePx={8}>
+                <QrVectorSvg value={targetUrl} sizeMm={37} />
               </GoogleFourColorRing>
             </div>
 
-            {/* Bloque inferior (con 17mm libres abajo para la peana de madera natural) */}
+            {/* Bloque inferior (espaciado armónico con >= 15.5mm libres abajo para peana de madera) */}
             <div
               style={{
                 display: 'flex',
@@ -851,10 +851,10 @@ export function PrintableReviewStand({
                 width: '100%',
               }}
             >
-              <FilledGoldStars sizePx={22} gapPx={4} />
+              <FilledGoldStars sizePx={22} gapPx={5} />
               <p
                 style={{
-                  margin: '2.4mm 0 0 0',
+                  margin: '4.6mm 0 0 0',
                   fontSize: '14px',
                   fontWeight: 600,
                   lineHeight: 1.3,
@@ -866,11 +866,11 @@ export function PrintableReviewStand({
 
               <div
                 style={{
-                  marginTop: '2.6mm',
+                  marginTop: '5mm',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '6px',
+                  gap: '7px',
                 }}
               >
                 {includeNfc ? (
