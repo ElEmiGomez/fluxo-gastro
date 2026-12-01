@@ -85,6 +85,14 @@ flowchart TD
 │  │     • [x] Entregable A (/demo/mi-valle): Carta QR móvil táctil animada  │
 │  │     • [x] Entregable B (/demo/mi-valle/tv): Escenario 16:9 loop 24s     │
 │  │     • [x] Respaldo offline MP4 Remotion v4 (TV 16:9 y Carta QR 9:16)    │
+│  ├─ [📋 Tarea 10] Seguimiento a Helver (Diplomático) [Hoy 01/12]           │
+│  │     (Revisar logo, armar bocetos + vídeo muestra física para cerrar 25€)│
+│  ├─ [📋 Tarea 11] Imprimir cartel del Diplomático [Mañana 02/12]           │
+│  │     (Imprimir y plastificar en mate si Helver confirma el boceto)       │
+│  ├─ [📋 Tarea 12] Confirmar visitas Fran (Black Ball) y María (Café Sar)   │
+│  │     (Confirmar citas del jueves si respondieron por WhatsApp/mail 02/12)│
+│  ├─ [📋 Tarea 13] Mensajes de seguimiento post-visita Santiago [Vie 04/12] │
+│  │     (Enviar seguimiento a los locales visitados el jueves en Santiago)  │
 │  │                                                                         │
 │  ├─ 📌 FASE 1: CIERRE DEL BLOQUE COMERCIAL Y PLATAFORMA                    │
 │  │  ├─ [x] Tarea 4: Smoke Test y Validación en Local (Pruebas de Flujo)    │

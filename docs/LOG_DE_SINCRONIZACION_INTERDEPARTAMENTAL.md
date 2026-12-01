@@ -6,6 +6,16 @@
 
 ## 🕒 Registro de Eventos y Actualizaciones
 
+### [2026-12-01 16:10] — Registro de Tareas Comerciales Santiago (Tareas 10 a 13)
+* **Departamentos Sincronizados:** Marketing & Ventas (Depto 2) y Organización General (Depto 1).
+* **Nuevas Tareas Incorporadas al Backlog:**
+  1. **Tarea 10 (Hoy 01/12) — Seguimiento a Helver (Diplomático):** Revisar si mandó el logo; armar bocetos y enviar junto con vídeo corto de la muestra física para cerrar los 25 €.
+  2. **Tarea 11 (Mañana 02/12) — Imprimir cartel del Diplomático:** Imprimir y plastificar en mate si Helver confirma el boceto.
+  3. **Tarea 12 (Mañana 02/12) — Confirmar visitas con Fran (Black Ball) y María (Café Sar):** Confirmar citas del jueves si respondieron al WhatsApp/mail.
+  4. **Tarea 13 (Viernes 04/12) — Mensajes de seguimiento post-visita Santiago:** Enviar mensajes de seguimiento a los locales visitados el jueves en Santiago.
+
+---
+
 ### [2026-12-01 16:05] — Cierre Completo de Tarea 9: Demo Comercial Interactiva + TV 16:9 (Mi Valle Café Bar)
 * **Departamentos Sincronizados:** Ingeniería & Producto / Program Data (Depto 4), Marketing & Ventas (Depto 2) y Organización General (Depto 1).
 * **Entregables Cerrados:**
