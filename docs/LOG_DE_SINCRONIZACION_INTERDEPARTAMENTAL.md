@@ -6,6 +6,17 @@
 
 ## 🕒 Registro de Eventos y Actualizaciones
 
+### [2026-12-01 16:05] — Cierre Completo de Tarea 9: Demo Comercial Interactiva + TV 16:9 (Mi Valle Café Bar)
+* **Departamentos Sincronizados:** Ingeniería & Producto / Program Data (Depto 4), Marketing & Ventas (Depto 2) y Organización General (Depto 1).
+* **Entregables Cerrados:**
+  1. **Entregable A (`/demo/mi-valle`):** Carta QR móvil táctil animada con vista vertical Reel/TikTok `[x]`.
+  2. **Entregable B (`/demo/mi-valle/tv`):** Escenario virtual 16:9 en bucle de 24s `[x]`.
+  3. **Respaldo Offline MP4 (Remotion v4):** Renders `MiValle_TV_16x9_21s.mp4` y `MiValle_CartaQR_9x16.mp4` listos `[x]`.
+* **Backlog Activo Restante:**
+  - Únicamente **Tarea 2: Hacer Vídeo de Landing Page** (Pendiente).
+
+---
+
 ### [2026-12-01 11:40] — Cierre de Tarea 3 (Plan de Marketing en Campo) y Entregable B de Tarea 9 (TV 16:9 Mi Valle)
 * **Departamentos Sincronizados:** Marketing & Ventas (Depto 2), Ingeniería & Producto / Program Data (Depto 4) y Organización General (Depto 1).
 * **Hitos Completados:**
