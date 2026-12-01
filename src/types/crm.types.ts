@@ -107,7 +107,7 @@ export const RECOMMENDED_PITCH_CONFIG: Record<
     badgeLight: 'bg-blue-50 text-blue-700 border-blue-200',
   },
   cartel_resenas: {
-    label: 'Cartel / NFC Reseñas',
+    label: 'Tarjeta / Expositor Reseñas',
     shortLabel: 'Reseñas',
     badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
     badgeLight: 'bg-amber-50 text-amber-800 border-amber-200',
@@ -339,7 +339,7 @@ export const CRM_PLAN_LADDER: readonly CRMPlanLadderItem[] = [
     priceEur: REVIEW_STAND_PRICE_EUR,
     isOneTime: true,
     priceText: `${REVIEW_STAND_PRICE_EUR} € único`,
-    tagline: 'Puerta de entrada · QR + NFC',
+    tagline: 'Puerta de entrada · QR Google',
   },
   {
     id: 'carta_15',

@@ -87,7 +87,7 @@ export function BillingFinanceView() {
         <div>
           <h2 className="text-lg font-black text-white leading-tight">Finanzas, Semáforo &amp; Recibos</h2>
           <p className="text-[11px] text-slate-400">
-            Control financiero del CRM Fundador · planes mensuales + IVA y expositores NFC + QR
+            Control financiero del CRM Fundador · planes mensuales + IVA y expositores QR de reseñas
           </p>
         </div>
       </div>
@@ -118,7 +118,7 @@ export function BillingFinanceView() {
               <Star className="w-4.5 h-4.5 text-amber-400 fill-amber-400" />
             </div>
             <div>
-              <p className="text-xs font-black text-white">Tarjeta / Expositor de Reseñas NFC + QR</p>
+              <p className="text-xs font-black text-white">Tarjeta / Expositor de Reseñas QR</p>
               <p className="text-[11px] text-slate-400">
                 Modalidad independiente sin mensualidad (o 0 € con Carta QR {CARTA_QR_PRICE_EUR} €/mes)
               </p>

@@ -1785,12 +1785,12 @@ function CRMLeadDetailModalContent({
                 </div>
               </div>
 
-              {/* Configuración de Expositor NFC + QR */}
+              {/* Configuración de Expositor QR */}
               <div className="pt-2 border-t border-slate-800/80 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-xs font-bold text-white flex items-center gap-1.5">
                     <Printer className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Expositor NFC + QR &amp; Reseñas Google</span>
+                    <span>Expositor QR &amp; Reseñas Google</span>
                   </span>
                   <span className="text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-full">
                     Enlace corto: /r/{effectiveSlug}
@@ -1913,7 +1913,7 @@ function CRMLeadDetailModalContent({
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-300 mb-1.5">
-                    Modalidad de Tarjeta / Expositor NFC + QR
+                    Modalidad de Tarjeta / Expositor QR
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {[

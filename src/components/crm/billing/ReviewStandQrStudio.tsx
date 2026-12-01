@@ -132,7 +132,7 @@ export function ReviewStandQrStudio() {
             </div>
             <div>
               <h3 className="text-sm font-black text-white">
-                Estudio de Expositor NFC + QR de Reseñas Google (Frente y Reverso)
+                Estudio de Expositor QR de Reseñas Google (Frente y Reverso)
               </h3>
               <p className="text-[11px] text-slate-400">
                 Elige la plantilla predeterminada (25 € pago único) o cualquier local de tu CRM ({crmLeads.length} cargados)

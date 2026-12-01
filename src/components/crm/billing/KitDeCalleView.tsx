@@ -12,7 +12,7 @@ type KitMode = 'fisico' | 'digital' | 'resenas'
 
 /**
  * Pestaña 3 del CRM Fundador: Kit de Calle (`/demo` Físico), QRs Digitales
- * y Expositor NFC + QR de Reseñas Google (Frente + Reverso).
+ * y Expositor QR de Reseñas Google (Frente + Reverso).
  */
 export function KitDeCalleView() {
   const [mode, setMode] = useState<KitMode>('fisico')
@@ -32,7 +32,7 @@ export function KitDeCalleView() {
         <div>
           <h2 className="text-lg font-black text-white leading-tight">Kit de Calle &amp; QRs Digitales</h2>
           <p className="text-[11px] text-slate-400">
-            Soporte físico `/demo` · QRs de carta por local · Expositores NFC + QR de Reseñas Google
+            Soporte físico `/demo` · QRs de carta por local · Expositores QR de Reseñas Google
           </p>
         </div>
       </div>
@@ -86,7 +86,7 @@ export function KitDeCalleView() {
           <Star className={`w-5 h-5 shrink-0 ${mode === 'resenas' ? 'text-amber-300 fill-amber-300' : 'text-slate-400'}`} />
           <div>
             <p className={`text-xs font-black ${mode === 'resenas' ? 'text-white' : 'text-slate-300'}`}>
-              QR &amp; NFC Reseñas Google
+              QR Reseñas Google
             </p>
             <p className="text-[10px] text-slate-400 mt-0.5">
               Expositor 10×15 + PVC (Frente y Reverso explicativo)

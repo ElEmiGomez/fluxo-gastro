@@ -20,9 +20,9 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     allowDefault: true,
     overrides: searchParams,
   })
-  if (!target) return { title: 'Soporte NFC Reseñas | Fluxo' }
+  if (!target) return { title: 'Expositor QR Reseñas | Fluxo' }
   return {
-    title: `Expositor NFC + QR Google Reviews — ${target.restaurantName}`,
+    title: `Expositor QR Google Reviews — ${target.restaurantName}`,
     robots: { index: false, follow: false },
   }
 }
