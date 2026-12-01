@@ -6,6 +6,29 @@
 
 ## 🕒 Registro de Eventos y Actualizaciones
 
+### [2026-12-01 16:10] — Cierre Integral Tarea 9 (Mi Valle QR + TV 16:9), Escalera CRM (`Tarjeta Reseñas`) y Arte Final Imprenta Rojas Chan
+* **Departamentos Sincronizados:** Organización General (Depto 1), Marketing & Ventas (Depto 2), Diseño de Marca & UI (Depto 3) e Ingeniería & Producto / Program Data (Depto 4).
+* **Entregables Completados y Desplegados en Producción (`origin/main`):**
+  1. **Tarea 9 — Demo Comercial Mi Valle Café Bar (`[x] COMPLETADA 100 %`):**
+     - **Carta QR Móvil (`/demo/mi-valle` — commits `daa59aa`, `d19dfff`):** 9 vídeos de acción culinaria real (`720×1280`, incluido nuevo clip de *Empanadas Colombianas* sirviendo ají con cuchara sin artefactos), 9 pósters `9:16` extraídos del fotograma 0 (`public/images/mi-valle/video-posters/`), reproductor doble capa sin parpadeo ni saltos de altura (`0 px` delta), avance natural por `onEnded` y textos nítidos en panel sólido debajo del vídeo.
+     - **Carta TV 16:9 Broadcast (`/demo/mi-valle/tv` — commit `d8174ae`):** Lienzo `1920×1080` a sangre completa con vídeo vertical `9:16` sin recortes, póster alterno oscuro/claro, tableros de carta por categoría (`TvMenuBoard.tsx`, incluidos los 6 sabores reales de jugos sin precios inventados), cortinilla dorada cinética (`TvCategoryIntro.tsx`), cursor oculto y doble búfer A/B con crossfade `600 ms`.
+  2. **CRM Fundador (`/admin/crm` — commit `e13db04` + migración Supabase en vivo):**
+     - Añadida la opción **Tarjeta Reseñas** (`tarjeta_resenas`, **25 € pago único**) como **Paso 1** de la escalera comercial (`1. Tarjeta Reseñas → 2. Carta QR 15 €/mes → 3. Plan Mozo 47 €/mes → 4. Sistema Completo 97 €/mes` + `Promo Fundador 50 €/mes`) en filtros, ficha de detalle, alta rápida, acuerdo piloto, dossier y mapa.
+     - Migración `20261201_crm_plan_tarjeta_resenas.sql` aplicada y verificada en Supabase Cloud (`crm_leads_target_plan_check`).
+     - Auditoría de datos CRM: Supabase Cloud, `crm-leads-snapshot.json` y Google Sheet «Negocios a visitar» 100 % sincronizados con `220` locales (`161` Santiago + `59` Noia; `8` en `Contactados`, `4` en `En Negociación`, `6` en `Perdidos`, `202` en `Por Visitar`).
+  3. **Paquete Imprenta Rojas Chan listo para imprimir hoy (`Downloads\Rojas_Chan_Imprimir`):**
+     - Generado `RojasChan_Expositor_A4_Imprenta_300dpi.pdf` (A4 apaisado exacto `297×210 mm` al 100 %) + los 3 PNG 300 DPI actualizados en `Downloads\` y `docs/entregables_clientes/rojas-chan/`.
+     - QR verificado en producción (`https://fluxo-gastro.vercel.app/r/rojas-chan` → `HTTP 200` → `ChIJB60DIXP_Lg0RAoVUsyHvBME`).
+* **Verificación Técnica:** `npx.cmd tsc --noEmit`, `npm.cmd run build` y auditorías Playwright (QR móvil/escritorio, TV 16:9 y CRM escalera comercial) completados con `0` errores.
+* **Backlog Activo Restante:**
+  - **Tarea 2:** Hacer Vídeo de Landing Page (Pendiente).
+  - **Tarea 10 [Hoy 01/12]:** Seguimiento a Helver (*Café Bar Diplomático*) — bocetos + vídeo muestra física (25 €).
+  - **Tarea 11 [Mañana 02/12]:** Imprimir y plastificar carteles (*Rojas Chan* listo hoy + *Diplomático* si confirma).
+  - **Tarea 12 [Mañana 02/12]:** Confirmar citas del jueves con Fran (*Black Ball*) y María (*Café Sar*).
+  - **Tarea 13 [Vie 04/12]:** Mensajes de seguimiento post-visita Santiago.
+
+---
+
 ### [2026-12-01 16:10] — Registro de Tareas Comerciales Santiago (Tareas 10 a 13)
 * **Departamentos Sincronizados:** Marketing & Ventas (Depto 2) y Organización General (Depto 1).
 * **Nuevas Tareas Incorporadas al Backlog:**

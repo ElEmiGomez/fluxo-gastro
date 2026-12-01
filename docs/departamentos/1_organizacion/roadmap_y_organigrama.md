@@ -2,7 +2,7 @@
 > **Departamento:** Organización General  
 > **Rol:** Chief Operating Officer (COO) & Coordinación General  
 > **Chat Asociado:** [`1dcc3fea-fde9-44f8-bb24-e0e2afd26f22`](conversation://1dcc3fea-fde9-44f8-bb24-e0e2afd26f22)  
-> **Última Actualización:** 01 de Septiembre de 2026
+> **Última Actualización:** 01 de Diciembre de 2026
 
 ---
 
@@ -79,11 +79,11 @@ flowchart TD
 │  │     (Arquitectura dinámica /web/[slug], branding, reservas y dominios)  │
 │  ├─ [x] Tarea 7: Expositor Físico NFC+QR de Reseñas Google (Print Studio)  │
 │  │     (Frente y reverso explicativo, corte 10x15/PVC, PNG 300 DPI y PDF)  │
-│  ├─ [x] Tarea 8: CRM Prospección 205 Locales & Sync Google Sheets          │
-│  │     (Pipeline Noia + Santiago, mapa Leaflet, snapshot y sync Supabase)  │
+│  ├─ [x] Tarea 8: CRM Prospección 220 Locales, Escalera Comercial & Sheets  │
+│  │     (Noia + Santiago, Tarjeta Reseñas 25€ entrada, Supabase y Sheets)   │
 │  ├─ [x] Tarea 9: Demo Comercial Interactiva + TV 16:9 (Mi Valle Café Bar)  │
-│  │     • [x] Entregable A (/demo/mi-valle): Carta QR móvil táctil animada  │
-│  │     • [x] Entregable B (/demo/mi-valle/tv): Escenario 16:9 loop 24s     │
+│  │     • [x] Entregable A (/demo/mi-valle): Carta QR vídeo sin saltos      │
+│  │     • [x] Entregable B (/demo/mi-valle/tv): TV 16:9 Broadcast Opción A  │
 │  │     • [x] Respaldo offline MP4 Remotion v4 (TV 16:9 y Carta QR 9:16)    │
 │  ├─ [📋 Tarea 10] Seguimiento a Helver (Diplomático) [Hoy 01/12]           │
 │  │     (Revisar logo, armar bocetos + vídeo muestra física para cerrar 25€)│
@@ -270,7 +270,7 @@ graph TD
   - [ ] **[P0]** Enviar WhatsApp a **Fran — Black Ball (`681050160`)** (11:00–12:30, 25 € expositor + upsell Carta QR 15 €/mes, entrega jue 03/12).
   - [ ] **[P0]** Enviar WhatsApp a **Helver — Café Bar Diplomático (`633141933`)** citando a **Moñi** (25 €, entrega jue 03/12).
   - [ ] **[P0]** Enviar **Email breve (4–5 líneas)** a **María — Café Sar** (pactar 5 min jue 03/12 con muestra).
-  - [x] **[P0]** Logo oficial (`@rojaschang1`), enlace Google Reviews (`ChIJB60DIXP_Lg0RAoVUsyHvBME`) y expositor 300 DPI de **Rojas Chan** listos para imprenta (`20 €` acordados).
+  - [x] **[P0]** Logo oficial (`@rojaschang1`), enlace Google Reviews (`ChIJB60DIXP_Lg0RAoVUsyHvBME`) y paquete de imprenta 300 DPI (`PDF A4 100%` + PNGs) de **Rojas Chan** verificados en Descargas (`20 €` acordados).
   - [ ] **[P1]** Comprar **soportes de madera con ranura** (3–5 uds iniciales) y pack **pegatinas NFC NTAG215** (20–30 uds, 25–30 mm) + app **NFC Tools**.
 * **Bloque B — Martes 01/12 y Miércoles 02/12 (Producción & Logística):**
   - [ ] **[P0]** Imprimir (cartulina 300g) y plastificar **Rojas Chan** + diseños aprobados por WhatsApp (verificar todos los QR; NFC siempre por detrás tras plastificar).
