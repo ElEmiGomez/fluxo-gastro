@@ -439,6 +439,54 @@
   will-change: transform, opacity;
 }
 
+@keyframes mvTvPosterIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.mv-tv-poster-in {
+  animation: mvTvPosterIn 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes mvTvBoardRowIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.mv-tv-board-row {
+  animation: mvTvBoardRowIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Broadcast hollow outline watermark utilities (inspired by modern digital menu boards) */
+.mv-tv-watermark-dark {
+  color: transparent;
+  -webkit-text-stroke: 2.5px rgba(245, 184, 0, 0.11);
+}
+
+.mv-tv-watermark-light {
+  color: transparent;
+  -webkit-text-stroke: 2.5px rgba(17, 17, 20, 0.065);
+}
+
+.mv-tv-watermark-gold {
+  color: transparent;
+  -webkit-text-stroke: 3px rgba(12, 12, 15, 0.09);
+}
+
 .mv-tv-right-inner {
   padding: calc(58 * var(--tv-u)) calc(52 * var(--tv-u));
 }
@@ -580,6 +628,8 @@
   .mv-ken-burns-drift,
   .mv-tv-ken-burns,
   .mv-tv-copy-in,
+  .mv-tv-poster-in,
+  .mv-tv-board-row,
   .mv-story-modal-in,
   .mv-story-media-in,
   .mv-tile-enter,

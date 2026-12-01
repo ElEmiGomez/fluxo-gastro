@@ -9,10 +9,18 @@ export interface TvCategoryIntroProps {
   categorySubtitle: string;
 }
 
+function getWipeTitleSize(title: string): string {
+  if (title.length >= 20) return 'text-[92px]';
+  if (title.length >= 14) return 'text-[104px]';
+  return 'text-[116px]';
+}
+
 /**
- * Full-screen 2.0s category separator bumper between TV categories.
- * Uses a clean 550ms GPU opacity transition in/out so there is zero flicker,
- * zero abrupt unmount flash, and zero overlapping text across transitions.
+ * Full-screen 1.6s golden kinetic category wipe between TV categories
+ * (1100ms hold + 500ms smooth GPU opacity/scale fade).
+ * Inspired by bold commercial yellow signage interstitials: vibrant Colombia Gold
+ * backdrop, oversized hollow outline watermark, centered Mi Valle heart medallion,
+ * massive black uppercase title, and tricolor broadcast stripes.
  */
 export function TvCategoryIntro({
   visible,
@@ -24,43 +32,52 @@ export function TvCategoryIntro({
       data-testid="tv-category-intro"
       data-visible={visible ? 'true' : 'false'}
       aria-hidden={!visible}
-      className={`pointer-events-none absolute inset-0 z-40 flex flex-col items-center justify-center overflow-hidden transition-opacity ease-in-out will-change-[opacity] ${
+      className={`pointer-events-none absolute inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[#F5B800] text-[#0C0C0F] transition-opacity ease-in-out will-change-[opacity] ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
-      style={{ transitionDuration: '550ms' }}
+      style={{ transitionDuration: '500ms' }}
     >
-      {/* Warm luminous alabaster surface with subtle venue texture */}
-      <div className="absolute inset-0 mv-tv-panel-bg">
-        <img
-          src="/images/mi-valle/local-bg.jpg"
-          alt=""
-          aria-hidden="true"
-          loading="eager"
-          className="w-full h-full object-cover object-center opacity-[0.14] saturate-[0.85]"
-        />
-        <div className="absolute inset-0 mv-editorial-depth-bg" />
+      {/* Subtle diagonal kinetic graphic sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(75% 65% at 50% 42%, rgba(255,232,122,0.55) 0%, rgba(245,184,0,0) 68%)',
+        }}
+      />
+
+      {/* Oversized hollow outline broadcast watermark rows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 flex flex-col items-center justify-between py-[54px] overflow-hidden"
+      >
+        <p className="text-[192px] font-black uppercase leading-[0.82] tracking-[-0.035em] mv-tv-watermark-gold whitespace-nowrap">
+          MI VALLE · CAFÉ BAR
+        </p>
+        <p className="text-[192px] font-black uppercase leading-[0.82] tracking-[-0.035em] mv-tv-watermark-gold whitespace-nowrap">
+          COLOMBIA EN SANTIAGO
+        </p>
       </div>
 
-      {/* Top & bottom Mi Valle Colombia tricolor accent stripes */}
+      {/* Top & bottom bold 14px Colombia tricolor broadcast stripes */}
       <div
         aria-hidden="true"
-        className="absolute top-0 inset-x-0 z-10 mv-tricolor-bar"
-        style={{ height: 'calc(8 * var(--tv-u))' }}
+        className="absolute top-0 inset-x-0 h-[14px] z-20 mv-tricolor-bar"
       />
       <div
         aria-hidden="true"
-        className="absolute bottom-0 inset-x-0 z-10 mv-tricolor-bar"
-        style={{ height: 'calc(8 * var(--tv-u))' }}
+        className="absolute bottom-0 inset-x-0 h-[14px] z-20 mv-tricolor-bar"
       />
 
-      {/* Centered Mi Valle heart logo medallion + category title & subtitle */}
+      {/* Centered kinetic medallion + giant uppercase category title */}
       <div
-        className={`relative z-10 flex flex-col items-center text-center px-8 transition-transform ease-out will-change-transform ${
-          visible ? 'scale-100' : 'scale-[0.96]'
+        className={`relative z-10 flex flex-col items-center text-center px-[96px] transition-transform ease-out will-change-transform ${
+          visible ? 'scale-100 translate-y-0' : 'scale-[0.95] translate-y-[18px]'
         }`}
-        style={{ transitionDuration: '550ms' }}
+        style={{ transitionDuration: '500ms' }}
       >
-        <div className="mv-tv-intro-logo rounded-full bg-[#0B0B0D] border-solid border-[#E5B53B] shadow-[0_28px_80px_rgba(20,18,16,0.30)] flex items-center justify-center shrink-0">
+        <div className="w-[228px] h-[228px] rounded-full bg-[#0C0C0F] border-[8px] border-[#FAF9F6] p-[14px] shadow-[0_32px_90px_rgba(12,12,15,0.34)] flex items-center justify-center shrink-0">
           <img
             src={`/images/mi-valle/${MI_VALLE_BRAND.logoFile}`}
             alt={MI_VALLE_BRAND.name}
@@ -69,15 +86,18 @@ export function TvCategoryIntro({
           />
         </div>
 
-        <p className="mv-tv-intro-kicker font-extrabold uppercase text-[#9A6700]">
+        <span className="mt-[38px] inline-flex items-center px-[34px] py-[11px] rounded-full bg-[#0C0C0F] text-[#FFD200] text-[22px] font-black uppercase tracking-[0.26em] shadow-[0_14px_32px_rgba(12,12,15,0.25)]">
           {MI_VALLE_BRAND.name}
-        </p>
+        </span>
 
-        <h2 className="mv-tv-intro-title font-black text-[#141210] text-balance">
+        <h2
+          data-testid="tv-bumper-title"
+          className={`mt-[28px] ${getWipeTitleSize(categoryTitle)} font-black uppercase tracking-[-0.035em] leading-[0.98] text-[#0C0C0F] text-balance max-w-[1620px]`}
+        >
           {categoryTitle}
         </h2>
 
-        <p className="mv-tv-intro-subtitle font-semibold text-stone-600 text-balance">
+        <p className="mt-[22px] text-[34px] font-bold text-[#0C0C0F]/80 leading-[1.3] text-balance max-w-[1260px]">
           {categorySubtitle}
         </p>
       </div>
