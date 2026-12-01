@@ -250,7 +250,7 @@
 }
 
 .mv-tile-enter {
-  animation: mvTileEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: mvTileEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   will-change: transform, opacity;
 }
 

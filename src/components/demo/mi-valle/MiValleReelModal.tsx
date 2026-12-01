@@ -18,7 +18,8 @@ import {
 import { DishInfoSheet } from './DishInfoSheet';
 import { MiValleDishVideo } from './MiValleDishVideo';
 
-const SLIDE_DURATION_MS = 5500;
+const FALLBACK_SLIDE_MS = 5000;
+const STALL_SAFETY_MS = 6800;
 
 export interface MiValleReelModalProps {
   dishes: MiValleDish[];
@@ -28,15 +29,17 @@ export interface MiValleReelModalProps {
 }
 
 /**
- * Full-clarity vertical dish viewer for Carta QR (/demo/mi-valle).
+ * Zero-jump, full-clarity vertical dish viewer for Carta QR (/demo/mi-valle).
  *
- * Key visual integrity rules:
+ * Key visual & motion invariants:
  * - Zero CSS transform/scale/perspective on any container holding HTML text so
- *   typography renders pixel-crisp at native Retina/HiDPI resolution (never rasterized).
- * - Dish title, price, description, and info CTA sit cleanly BELOW the video in a
- *   dedicated solid editorial panel so text never sits over moving video pixels.
- * - Video track slides smoothly horizontally while playing strictly 1 active native
- *   9:16 lossless MP4 (preloading only the next dish).
+ *   typography renders pixel-crisp at native Retina/HiDPI resolution.
+ * - Fixed-height editorial panel below the video guarantees 0.00px vertical height
+ *   change on the video stage between featured/non-featured or 1-line/2-line dishes.
+ * - All dishes in the category (max 3) stay mounted as <MiValleDishVideo> with exact
+ *   9:16 frame-0 posters so outgoing slides never unmount/snap mid-transition.
+ * - Advances cleanly on <video onEnded> (no 5.0s loop snap before 5.5s advance) with
+ *   a 60fps rAF progress bar locked directly to video.currentTime / video.duration.
  */
 export function MiValleReelModal({
   dishes,
@@ -51,11 +54,14 @@ export function MiValleReelModal({
   const [currentIndex, setCurrentIndex] = useState<number>(safeInitial);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [isInfoOpen, setIsInfoOpen] = useState<boolean>(false);
-  const [cycleKey, setCycleKey] = useState<number>(0);
 
-  const remainingMsRef = useRef<number>(SLIDE_DURATION_MS);
-  const startedAtRef = useRef<number>(Date.now());
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const videoElementsRef = useRef<Array<HTMLVideoElement | null>>([]);
+  const progressBarFillRef = useRef<HTMLSpanElement | null>(null);
+  const autoplayBlockedRef = useRef<boolean>(false);
+  const fallbackElapsedMsRef = useRef<number>(0);
+  const fallbackLastTickRef = useRef<number | null>(null);
+  const advancedForIndexRef = useRef<number>(-1);
 
   const total = dishes.length;
   const currentDish = dishes[currentIndex] ?? dishes[0];
@@ -63,37 +69,33 @@ export function MiValleReelModal({
   const nextDish = currentIndex < total - 1 ? dishes[currentIndex + 1] : null;
   const timerPaused = isPaused || isInfoOpen;
 
-  // Reset cleanly when opened with a new category
-  useEffect(() => {
-    setCurrentIndex(safeInitial);
-    setIsInfoOpen(false);
-    setIsPaused(false);
-    remainingMsRef.current = SLIDE_DURATION_MS;
-    startedAtRef.current = Date.now();
-    setCycleKey((k) => k + 1);
-  }, [dishes, safeInitial, categoryLabel]);
+  const resetProgressTracking = useCallback(() => {
+    autoplayBlockedRef.current = false;
+    fallbackElapsedMsRef.current = 0;
+    fallbackLastTickRef.current = null;
+    advancedForIndexRef.current = -1;
+    if (progressBarFillRef.current) {
+      progressBarFillRef.current.style.transform = 'scaleX(0)';
+    }
+  }, []);
 
   const jumpToIndex = useCallback(
     (idx: number) => {
       const clamped = Math.max(0, Math.min(idx, total - 1));
       setIsInfoOpen(false);
-      remainingMsRef.current = SLIDE_DURATION_MS;
-      startedAtRef.current = Date.now();
-      setCycleKey((k) => k + 1);
+      resetProgressTracking();
       setCurrentIndex(clamped);
     },
-    [total]
+    [total, resetProgressTracking]
   );
 
   const goPrev = useCallback(() => {
     setIsInfoOpen(false);
-    remainingMsRef.current = SLIDE_DURATION_MS;
-    startedAtRef.current = Date.now();
-    setCycleKey((k) => k + 1);
     if (currentIndex > 0) {
+      resetProgressTracking();
       setCurrentIndex(currentIndex - 1);
     }
-  }, [currentIndex]);
+  }, [currentIndex, resetProgressTracking]);
 
   // Reaching the end of the category closes cleanly back to the category grid
   const goNext = useCallback(() => {
@@ -102,33 +104,115 @@ export function MiValleReelModal({
       onClose();
       return;
     }
-    remainingMsRef.current = SLIDE_DURATION_MS;
-    startedAtRef.current = Date.now();
-    setCycleKey((k) => k + 1);
+    resetProgressTracking();
     setCurrentIndex(currentIndex + 1);
-  }, [currentIndex, total, onClose]);
+  }, [currentIndex, total, onClose, resetProgressTracking]);
 
-  // Auto-advance timer: pauses cleanly when paused or reading DishInfoSheet
+  const handleVideoEnded = useCallback(
+    (idx: number) => {
+      if (idx !== currentIndex) return;
+      if (advancedForIndexRef.current === idx) return;
+      advancedForIndexRef.current = idx;
+      if (progressBarFillRef.current) {
+        progressBarFillRef.current.style.transform = 'scaleX(1)';
+      }
+      goNext();
+    },
+    [currentIndex, goNext]
+  );
+
+  const handleAutoplayBlocked = useCallback((idx: number) => {
+    if (idx === currentIndex) {
+      autoplayBlockedRef.current = true;
+    }
+  }, [currentIndex]);
+
+  // 60fps progress bar locked directly to active <video> playback + stall/autoplay fallback
   useEffect(() => {
     if (timerPaused) {
-      const elapsed = Date.now() - startedAtRef.current;
-      remainingMsRef.current = Math.max(400, remainingMsRef.current - elapsed);
+      fallbackLastTickRef.current = null;
       return;
     }
 
-    startedAtRef.current = Date.now();
-    const timer = window.setTimeout(() => {
-      remainingMsRef.current = SLIDE_DURATION_MS;
-      if (currentIndex >= total - 1) {
-        onClose();
-      } else {
-        setCurrentIndex((prev) => prev + 1);
-        setCycleKey((k) => k + 1);
-      }
-    }, remainingMsRef.current);
+    let rafId = 0;
+    let stallTimerId: number | null = null;
+    let lastObservedVideoTime = -1;
+    let lastVideoAdvanceAt = performance.now();
 
-    return () => window.clearTimeout(timer);
-  }, [timerPaused, currentIndex, total, onClose, cycleKey]);
+    const startFallbackClock = () => {
+      autoplayBlockedRef.current = true;
+      if (fallbackLastTickRef.current === null) {
+        fallbackLastTickRef.current = performance.now();
+      }
+    };
+
+    const tick = (now: number) => {
+      const el = videoElementsRef.current[currentIndex];
+      const bar = progressBarFillRef.current;
+
+      if (
+        el &&
+        !autoplayBlockedRef.current &&
+        el.readyState >= 2 &&
+        Number.isFinite(el.duration) &&
+        el.duration > 0
+      ) {
+        if (el.currentTime !== lastObservedVideoTime) {
+          lastObservedVideoTime = el.currentTime;
+          lastVideoAdvanceAt = now;
+        } else if (now - lastVideoAdvanceAt > 1800 && el.paused) {
+          // Video stayed paused >1.8s despite unpaused state -> switch to fallback clock
+          startFallbackClock();
+        }
+
+        const pct = Math.max(0, Math.min(1, el.currentTime / el.duration));
+        if (bar) {
+          bar.style.transform = `scaleX(${pct})`;
+        }
+      } else if (autoplayBlockedRef.current) {
+        if (fallbackLastTickRef.current === null) {
+          fallbackLastTickRef.current = now;
+        }
+        fallbackElapsedMsRef.current += Math.max(
+          0,
+          now - fallbackLastTickRef.current
+        );
+        fallbackLastTickRef.current = now;
+
+        const pct = Math.max(
+          0,
+          Math.min(1, fallbackElapsedMsRef.current / FALLBACK_SLIDE_MS)
+        );
+        if (bar) {
+          bar.style.transform = `scaleX(${pct})`;
+        }
+        if (fallbackElapsedMsRef.current >= FALLBACK_SLIDE_MS) {
+          handleVideoEnded(currentIndex);
+          return;
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+
+    // Hard safety ceiling in case mobile network stalls indefinitely before metadata loads
+    const remainingSafetyMs = Math.max(
+      1200,
+      STALL_SAFETY_MS - fallbackElapsedMsRef.current
+    );
+    stallTimerId = window.setTimeout(() => {
+      handleVideoEnded(currentIndex);
+    }, remainingSafetyMs);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (stallTimerId !== null) {
+        window.clearTimeout(stallTimerId);
+      }
+    };
+  }, [timerPaused, currentIndex, handleVideoEnded]);
 
   // Lock background page scroll while dish viewer is open
   useEffect(() => {
@@ -215,7 +299,7 @@ export function MiValleReelModal({
       onTouchEnd={handleTouchEnd}
       className="fixed inset-0 z-50 h-dvh w-screen overflow-hidden bg-[#0B0B0D]/95 text-[#FAF7F2] select-none flex items-center justify-center gap-6 md:px-6 antialiased"
     >
-      {/* DESKTOP LEFT PEEK CARD (Static, crisp native typography, never scaled-up) */}
+      {/* DESKTOP LEFT PEEK CARD */}
       <div className="hidden md:flex w-[210px] shrink-0 justify-end">
         {prevDish && (
           <button
@@ -225,7 +309,7 @@ export function MiValleReelModal({
             className="relative w-[210px] h-[370px] rounded-[24px] overflow-hidden border border-white/15 bg-[#141418] opacity-60 hover:opacity-95 transition-opacity duration-300 cursor-pointer text-left focus:outline-none shadow-2xl"
           >
             <img
-              src={prevDish.media.posterUrl}
+              src={prevDish.media.videoPosterUrl}
               alt={prevDish.name}
               loading="eager"
               className="w-full h-full object-cover object-center"
@@ -258,12 +342,12 @@ export function MiValleReelModal({
 
       {/* CENTER ACTIVE VIEWER: Zero transform/scale so ALL HTML text renders razor-sharp! */}
       <div className="relative h-full w-full max-w-[430px] md:h-[min(calc(100dvh-2.5rem),820px)] md:rounded-[30px] md:border md:border-white/15 md:shadow-[0_28px_90px_rgba(0,0,0,0.85)] bg-[#111114] overflow-hidden flex flex-col shrink-0">
-        {/* 1. CRISP TOP HEADER BAR (Physically separated above the video — zero overlay blur) */}
+        {/* 1. CRISP TOP HEADER BAR */}
         <header
           className="shrink-0 z-20 px-4 pb-3 bg-[#111114] border-b border-white/10"
           style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}
         >
-          {/* Segmented Progress Bar */}
+          {/* Segmented Progress Bar synced 1:1 to active video playback */}
           <div className="flex items-center gap-1.5 mb-2.5">
             {dishes.map((segDish, segIdx) => {
               const isPast = segIdx < currentIndex;
@@ -280,10 +364,10 @@ export function MiValleReelModal({
                     <span className="block w-full h-full bg-[#FFD200] rounded-full" />
                   ) : isSegActive ? (
                     <span
-                      key={`progress-bar-${currentIndex}-${cycleKey}`}
-                      className={`block w-full h-full bg-[#FFD200] rounded-full mv-story-progress-fill ${
-                        timerPaused ? 'mv-paused' : ''
-                      }`}
+                      ref={progressBarFillRef}
+                      key={`progress-seg-${currentIndex}`}
+                      className="block w-full h-full bg-[#FFD200] rounded-full origin-left will-change-transform"
+                      style={{ transform: 'scaleX(0)' }}
                     />
                   ) : null}
                 </button>
@@ -356,10 +440,13 @@ export function MiValleReelModal({
           </div>
         </header>
 
-        {/* 2. PURE VIDEO STAGE (Smooth horizontal slide ONLY on video slides — ZERO text inside!) */}
-        <div className="relative flex-1 min-h-0 overflow-hidden bg-[#0B0B0D]">
+        {/* 2. PURE VIDEO STAGE (Invariant height, persistent mounted videos, zero mid-slide unmount) */}
+        <div
+          data-testid="reel-video-stage"
+          className="relative flex-1 min-h-0 overflow-hidden bg-[#0B0B0D]"
+        >
           <div
-            className="flex h-full w-full transition-transform ease-out"
+            className="flex h-full w-full transition-transform ease-out will-change-transform"
             style={{
               transform: `translate3d(-${currentIndex * 100}%, 0, 0)`,
               transitionDuration: '420ms',
@@ -383,24 +470,22 @@ export function MiValleReelModal({
                   }
                   className="relative w-full h-full shrink-0 overflow-hidden bg-[#0B0B0D]"
                 >
-                  {isActive || isNext ? (
-                    <MiValleDishVideo
-                      videoFile={dish.videoFile}
-                      posterFile={dish.imageFile}
-                      alt={dish.name}
-                      isActive={isActive}
-                      isPaused={isActive ? isPaused : true}
-                      preload="auto"
-                      className="w-full h-full object-cover object-center"
-                    />
-                  ) : (
-                    <img
-                      src={dish.media.posterUrl}
-                      alt={dish.name}
-                      loading="eager"
-                      className="w-full h-full object-cover object-center"
-                    />
-                  )}
+                  <MiValleDishVideo
+                    videoUrl={dish.media.videoUrl}
+                    videoPosterUrl={dish.media.videoPosterUrl}
+                    posterFile={dish.imageFile}
+                    alt={dish.name}
+                    isActive={isActive}
+                    isPaused={isActive ? timerPaused : true}
+                    preload={isActive || isNext ? 'auto' : 'metadata'}
+                    loop={false}
+                    onEnded={() => handleVideoEnded(idx)}
+                    onAutoplayBlocked={() => handleAutoplayBlocked(idx)}
+                    onVideoElement={(el) => {
+                      videoElementsRef.current[idx] = el;
+                    }}
+                    className="w-full h-full object-cover object-center"
+                  />
                 </div>
               );
             })}
@@ -468,24 +553,31 @@ export function MiValleReelModal({
           )}
         </div>
 
-        {/* 3. CRISP SOLID EDITORIAL PANEL BELOW THE VIDEO (Text NEVER overlaps video, 100% Retina crisp!) */}
+        {/* 3. FIXED-HEIGHT SOLID EDITORIAL PANEL (0.00px vertical resize delta across all dishes!) */}
         <div
-          className="shrink-0 z-20 px-5 pt-4 bg-[#111114] border-t border-white/10"
-          style={{ paddingBottom: 'max(18px, env(safe-area-inset-bottom))' }}
+          data-testid="reel-editorial-panel"
+          className="shrink-0 z-20 px-5 pt-3.5 bg-[#111114] border-t border-white/10"
+          style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}
         >
-          {currentDish.isFeatured && (
-            <div className="mb-2">
+          {/* Fixed 22px Badge / Category Kicker Row */}
+          <div className="h-[22px] mb-1.5 flex items-center">
+            {currentDish.isFeatured ? (
               <span
                 data-testid="reel-featured-badge"
-                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider bg-[#FFD200] text-[#0B0B0D]"
+                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider bg-[#FFD200] text-[#0B0B0D] leading-none"
               >
                 ★ Recomendado
               </span>
-            </div>
-          )}
+            ) : (
+              <span className="inline-flex items-center text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#E5B53B]/90 leading-none">
+                {categoryLabel}
+              </span>
+            )}
+          </div>
 
-          <div className="flex items-end justify-between gap-3 mb-1.5">
-            <h2 className="text-[22px] font-black tracking-tight text-white leading-[1.12]">
+          {/* Fixed 48px Title + Price Row (supports 1 or 2 lines with zero height shift) */}
+          <div className="h-[48px] mb-1 flex items-center justify-between gap-3">
+            <h2 className="text-[20px] font-black tracking-tight text-white leading-[1.12] line-clamp-2">
               {currentDish.name}
             </h2>
 
@@ -495,7 +587,7 @@ export function MiValleReelModal({
                 className="text-right shrink-0"
               >
                 <div className="flex items-baseline justify-end gap-1">
-                  <span className="text-[22px] font-black text-[#FFD200] tabular-nums tracking-tight leading-none">
+                  <span className="text-[21px] font-black text-[#FFD200] tabular-nums tracking-tight leading-none">
                     {formattedPrice}
                   </span>
                   {currentDish.unitLabel && (
@@ -508,15 +600,19 @@ export function MiValleReelModal({
             )}
           </div>
 
-          <p className="text-[13px] text-white/80 leading-snug line-clamp-2 mb-3.5">
-            {currentDish.shortDescription}
-          </p>
+          {/* Fixed 36px Two-Line Description Row */}
+          <div className="h-[36px] mb-3 overflow-hidden">
+            <p className="text-[13px] text-white/80 leading-[1.35] line-clamp-2">
+              {currentDish.shortDescription}
+            </p>
+          </div>
 
+          {/* Fixed 46px Info CTA Button */}
           <button
             type="button"
             onClick={() => setIsInfoOpen(true)}
             data-testid="story-info-trigger"
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-white text-[#141210] font-extrabold text-[13.5px] shadow-md hover:bg-stone-100 active:scale-[0.985] transition-colors cursor-pointer"
+            className="w-full h-[46px] inline-flex items-center justify-center gap-2 px-4 rounded-2xl bg-white text-[#141210] font-extrabold text-[13.5px] shadow-md hover:bg-stone-100 active:scale-[0.985] transition-colors cursor-pointer"
           >
             <Info className="w-4 h-4 text-[#B47B09] shrink-0" />
             <span>Ver info y opiniones</span>
@@ -524,7 +620,7 @@ export function MiValleReelModal({
           </button>
         </div>
 
-        {/* Compact 56dvh Bottom Sheet keeping live playing video visible above */}
+        {/* Compact 56dvh Bottom Sheet keeping live video paused cleanly above */}
         {isInfoOpen && (
           <DishInfoSheet
             dish={currentDish}
@@ -534,7 +630,7 @@ export function MiValleReelModal({
         )}
       </div>
 
-      {/* DESKTOP RIGHT PEEK CARD (Static, crisp native typography, never scaled-up) */}
+      {/* DESKTOP RIGHT PEEK CARD */}
       <div className="hidden md:flex w-[210px] shrink-0 justify-start">
         {nextDish && (
           <button
@@ -544,7 +640,7 @@ export function MiValleReelModal({
             className="relative w-[210px] h-[370px] rounded-[24px] overflow-hidden border border-[#FFD200]/40 bg-[#141418] opacity-80 hover:opacity-100 transition-opacity duration-300 cursor-pointer text-left focus:outline-none shadow-2xl"
           >
             <img
-              src={nextDish.media.posterUrl}
+              src={nextDish.media.videoPosterUrl}
               alt={nextDish.name}
               loading="eager"
               className="w-full h-full object-cover object-center"

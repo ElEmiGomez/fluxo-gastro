@@ -197,6 +197,7 @@ export function MiValleMenuClient() {
       {/* Category Dish Video Showcase — Strictly Scoped Per Category */}
       {activeTile && activeDishes.length > 0 && (
         <MiValleReelModal
+          key={activeTile.id}
           dishes={activeDishes}
           initialIndex={0}
           categoryLabel={activeTile.label}

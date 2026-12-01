@@ -342,7 +342,7 @@ export function TvVideoCrossfade({
                 }
                 data-active={isSlotActive ? 'true' : 'false'}
                 src={slotDish.media.videoUrl}
-                poster={slotDish.media.posterUrl}
+                poster={slotDish.media.videoPosterUrl}
                 aria-label={slotDish.name}
                 muted
                 playsInline

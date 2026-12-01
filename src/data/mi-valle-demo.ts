@@ -24,7 +24,10 @@ export interface MiValleGoogleReview {
 
 export interface MiValleDishMedia {
   videoUrl: string;
+  /** Square/editorial photo for category tiles & menu board thumbnails */
   posterUrl: string;
+  /** Exact 720x1280 (9:16) frame-0 JPEG extracted from videoUrl for zero-jump video poster */
+  videoPosterUrl: string;
   aspectRatio: '16/9' | '9/16' | '4/5' | '1/1';
   focalPoint?: string;
 }
@@ -321,6 +324,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     media: {
       videoUrl: '/videos/mi-valle/empanadas.mp4?v=2',
       posterUrl: '/images/mi-valle/empanadas.jpg',
+      videoPosterUrl: '/images/mi-valle/video-posters/empanadas.jpg',
       aspectRatio: '9/16',
       focalPoint: 'center',
     },
@@ -361,6 +365,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     media: {
       videoUrl: '/videos/mi-valle/salchipapas.mp4',
       posterUrl: '/images/mi-valle/salchipapas.jpg',
+      videoPosterUrl: '/images/mi-valle/video-posters/salchipapas.jpg',
       aspectRatio: '9/16',
       focalPoint: 'center',
     },
@@ -402,6 +407,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     media: {
       videoUrl: '/videos/mi-valle/platano-relleno.mp4',
       posterUrl: '/images/mi-valle/platano-relleno.jpg',
+      videoPosterUrl: '/images/mi-valle/video-posters/platano-relleno.jpg',
       aspectRatio: '9/16',
       focalPoint: 'center',
     },
@@ -441,6 +447,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     media: {
       videoUrl: '/videos/mi-valle/desayuno-colombiano.mp4',
       posterUrl: '/images/mi-valle/desayuno-colombiano.jpg',
+      videoPosterUrl: '/images/mi-valle/video-posters/desayuno-colombiano.jpg',
       aspectRatio: '9/16',
       focalPoint: 'center',
     },
@@ -482,6 +489,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     media: {
       videoUrl: '/videos/mi-valle/papas-rellenas.mp4',
       posterUrl: '/images/mi-valle/papas-rellenas-bebidas.jpg',
+      videoPosterUrl: '/images/mi-valle/video-posters/papas-rellenas.jpg',
       aspectRatio: '9/16',
       focalPoint: 'center',
     },
@@ -522,6 +530,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     media: {
       videoUrl: '/videos/mi-valle/chicharron-patacones.mp4',
       posterUrl: '/images/mi-valle/chicharron-patacones.jpg',
+      videoPosterUrl: '/images/mi-valle/video-posters/chicharron-patacones.jpg',
       aspectRatio: '9/16',
       focalPoint: 'center',
     },
@@ -560,6 +569,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     media: {
       videoUrl: '/videos/mi-valle/sobrebarriga.mp4',
       posterUrl: '/images/mi-valle/sobrebarriga.jpg',
+      videoPosterUrl: '/images/mi-valle/video-posters/sobrebarriga.jpg',
       aspectRatio: '9/16',
       focalPoint: 'center',
     },
@@ -600,6 +610,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     media: {
       videoUrl: '/videos/mi-valle/mojarra-frita.mp4',
       posterUrl: '/images/mi-valle/mojarra-frita.jpg',
+      videoPosterUrl: '/images/mi-valle/video-posters/mojarra-frita.jpg',
       aspectRatio: '9/16',
       focalPoint: 'center',
     },
@@ -640,6 +651,7 @@ export const MI_VALLE_MENU: MiValleDish[] = [
     media: {
       videoUrl: '/videos/mi-valle/jugo-natural.mp4',
       posterUrl: '/images/mi-valle/jugo-natural.jpg',
+      videoPosterUrl: '/images/mi-valle/video-posters/jugo-natural.jpg',
       aspectRatio: '9/16',
       focalPoint: 'center',
     },
