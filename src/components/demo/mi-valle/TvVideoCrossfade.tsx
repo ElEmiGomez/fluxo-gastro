@@ -13,6 +13,8 @@ export interface TvVideoCrossfadeProps {
   nextDish: MiValleDish;
   isPaused: boolean;
   onDishComplete: () => void;
+  /** When true, assumes parent container already matches the clip's exact 9:16 aspect ratio (zero pillarbox bars, zero crop). */
+  fillFrame?: boolean;
 }
 
 function getAspectContainerClass(
@@ -48,6 +50,7 @@ export function TvVideoCrossfade({
   nextDish,
   isPaused,
   onDishComplete,
+  fillFrame = false,
 }: TvVideoCrossfadeProps) {
   const [activeSlot, setActiveSlot] = useState<0 | 1>(0);
   const [slots, setSlots] = useState<[MiValleDish, MiValleDish]>([
@@ -297,30 +300,38 @@ export function TvVideoCrossfade({
             }`}
             style={{ transitionDuration: '600ms' }}
           >
-            {/* Subtle dark blurred ambient backdrop behind the sharp uncropped 9:16 video */}
-            <img
-              src={slotDish.media.posterUrl}
-              alt=""
-              aria-hidden="true"
-              loading="eager"
-              className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center blur-2xl scale-125 brightness-[0.38] saturate-[1.15]"
-            />
+            {!fillFrame && (
+              <>
+                {/* Subtle dark blurred ambient backdrop behind the sharp uncropped 9:16 video */}
+                <img
+                  src={slotDish.media.posterUrl}
+                  alt=""
+                  aria-hidden="true"
+                  loading="eager"
+                  className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center blur-2xl scale-125 brightness-[0.38] saturate-[1.15]"
+                />
 
-            {/* Soft dark theater vignette around the ambient flanks */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(58% 92% at 50% 50%, rgba(11,11,13,0.08) 0%, rgba(11,11,13,0.62) 100%)',
-              }}
-            />
+                {/* Soft dark theater vignette around the ambient flanks */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'radial-gradient(58% 92% at 50% 50%, rgba(11,11,13,0.08) 0%, rgba(11,11,13,0.62) 100%)',
+                  }}
+                />
+              </>
+            )}
 
-            {/* Full-height native 9:16 dish video centered cleanly (zero crop, 1:1 sharpness) */}
+            {/* Native 9:16 dish video (edge-to-edge when fillFrame matches 9:16; centered otherwise) */}
             <div
-              className={`relative z-10 ${getAspectContainerClass(
-                slotDish.media.aspectRatio
-              )} overflow-hidden bg-[#0B0B0D] shadow-[0_0_88px_rgba(0,0,0,0.78)]`}
+              className={
+                fillFrame
+                  ? 'relative z-10 w-full h-full overflow-hidden bg-[#0B0B0D]'
+                  : `relative z-10 ${getAspectContainerClass(
+                      slotDish.media.aspectRatio
+                    )} overflow-hidden bg-[#0B0B0D] shadow-[0_0_88px_rgba(0,0,0,0.78)]`
+              }
             >
               <video
                 ref={(node) => {
