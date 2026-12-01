@@ -6,6 +6,17 @@
 
 ## 🕒 Registro de Eventos y Actualizaciones
 
+### [2026-12-01 11:40] — Cierre de Tarea 3 (Plan de Marketing en Campo) y Entregable B de Tarea 9 (TV 16:9 Mi Valle)
+* **Departamentos Sincronizados:** Marketing & Ventas (Depto 2), Ingeniería & Producto / Program Data (Depto 4) y Organización General (Depto 1).
+* **Hitos Completados:**
+  1. **Tarea 3 (Accionar Plan de Marketing y Validación en Campo):** Marcada como completada `[x]` tras la salida a calle con Carta QR, Kit de Calle y recogida de feedback real.
+  2. **Tarea 9 — Entregable B (`/demo/mi-valle/tv`):** Marcado como completado `[x]` (pantalla horizontal 16:9 en bucle de 24s con escenario virtual `1920x1080` y QR escaneable).
+* **Backlog Activo Restante:**
+  - Tarea 2: Hacer Vídeo de Landing Page (Pendiente).
+  - Tarea 9: Demo Comercial Mi Valle (`[⏳ EN CURSO]` — pendientes Entregable A `/demo/mi-valle` y respaldo MP4 Remotion v4).
+
+---
+
 ### [2026-11-30 11:15] — Sincronización Program Data: Ingesta Prospección Santiago y Demo Comercial Mi Valle
 * **Departamentos Sincronizados:** Ingeniería & Producto / Program Data (Depto 4), Marketing & Ventas (Depto 2) y Organización General (Depto 1).
 * **Avances y Tareas Nuevas Registradas:**
@@ -1299,3 +1310,12 @@
 - **Sincronización CRM SSOT:** Actualizados 3 leads existentes (`Rojas Chan`, `Black Ball`, `Milay ~ Café`) e insertados 15 nuevos (9 activos + 6 `perdido` en lista de exclusión) en **Supabase Cloud (`public.crm_leads`: 220 filas — 161 Santiago + 59 Noia)**, `src/lib/crm/crm-leads-snapshot.json` y **Google Sheets (`CRM - Santiago, España`)**.
 - **Decisiones Registradas:** `DEC-40` (Escalera de Valor 25 €/15 € + MVP Lean con NFC post-plastificado) y `DEC-41` (Playbook de calle 10s + franja 18:00–20:30).
 - **Roadmap de Descubrimiento (Benchmark Chelino vs. Jaratusas — Rocío):** Registrados en `registro_ideas_y_decisiones.md` los módulos futuros **«Modo Pantalla Cliente» vía Web con Fotos + QR Reseña al Cobrar** y **Comandero por Voz con IA** (pendientes de validación de demanda con dueños antes de desarrollo).
+
+---
+## [2026-11-30 11:20] AUDITORÍA AMAZON.ES (CP 15200 NOIA) PARA NFC NTAG215, SOPORTES MADERA Y VALIDACIÓN ROJAS CHAN
+- **Departamentos Sincronizados:** Program Data (Depto 4), Organización General (Depto 1) y Compras/Producción Campo.
+- **Verificación de Entregable Rojas Chan:** Validada resolución unificada de `rojas-chan` en `resolveReviewStandTarget('rojas-chan')` hacia `https://search.google.com/local/writereview?placeid=ChIJB60DIXP_Lg0RAoVUsyHvBME` (80 bytes) y lámina lista a 300 DPI (`docs/entregables_clientes/rojas-chan/RojasChan_Expositor_A4_Imprenta_300dpi.png`, 100×150 mm con margen inferior de 17 mm para peana).
+- **Auditoría en vivo Amazon.es (CP `15200 Noia`, envío rápido mañana `mar 01/12` si se pide antes de ~15:45h de hoy `30/11`; envío estándar llega tarde el `vie 04/12`):**
+  1. **Pegatinas NFC recomendadas:** **SEASJHBAY 60 uds NTAG215 25 mm PET transparente** (`B0H41RZ3KY`, `8,99 €` = `0,15 €/ud`, `4,7★`) por ser ultrafinas (`~24 g` total) para montaje oculto entre láminas tras plastificado en caliente; alternativa blanca opaca PVC `0,9 mm`: **Timeskey 50 uds NTAG215** (`B0CSD5S26G`, `10,95 €`, `4,4★ · 710 reseñas`). Descartadas `B0HMLFSHGJ` (NTAG213 entrega 11–15 dic), `B0H3DTB1HY` (descripción ambigua 504/144 bytes) y `B0C3HMYDRQ` Anti-Metal (`1,20 €/ud` innecesario sobre madera).
+  2. **Soportes de madera compatibles:** **sebudion 20 uds ranura 2,5 mm + 40 pads Nanogel** (`B0FPC2L187`, `12,99 €`, `4,6★`) o **Acual 10 uds pino 10,5×3×1,7 cm ranura 3 mm** (`B0H6WHL3G4`, `7,59 €`, `3,9★`).
+- **Estado del Backlog (`informe_prospeccion_santiago_2026-11-28.md`):** Producción de diseño Rojas Chan marcada `[x]` y tareas P1 de compras actualizadas con enlaces y plazos para checkout hoy lunes 30/11.

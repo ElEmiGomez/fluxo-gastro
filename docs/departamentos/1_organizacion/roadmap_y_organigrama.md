@@ -67,7 +67,7 @@ flowchart TD
 │  ├─ [x] Tarea 1: Lógica Compleja de Mozo y Cocina consolidada              │
 │  ├─ [📋 Tarea 2] Hacer Vídeo de Landing Page                              │
 │  │     (Guion, captura del flujo de terraza/cocina y maquetación web)      │
-│  ├─ [📋 Tarea 3] Accionar Plan de Marketing y Validación en Campo          │
+│  ├─ [x] Tarea 3: Accionar Plan de Marketing y Validación en Campo          │
 │  │     (Salida a calle con Carta QR, prospección y feedback de Fluxo)     │
 │  ├─ [x] Tarea 4: Hacer Carta QR para Jaratusas                            │
 │  │     • Modalidad: Carta Fija Digital informativa (sin pedidos ni comandas)│
@@ -83,7 +83,7 @@ flowchart TD
 │  │     (Pipeline Noia + Santiago, mapa Leaflet, snapshot y sync Supabase)  │
 │  ├─ [⏳ EN CURSO] Tarea 9: Demo Comercial Interactiva + TV 16:9 (Mi Valle) │
 │  │     • Entregable A (/demo/mi-valle): Carta QR móvil táctil animada      │
-│  │     • Entregable B (/demo/mi-valle/tv): Escenario virtual 16:9 loop 24s │
+│  │     • [x] Entregable B (/demo/mi-valle/tv): Escenario 16:9 loop 24s     │
 │  │     • Respaldo offline MP4 Remotion v4 (TV 16:9 21s y Carta QR 9:16)    │
 │  │                                                                         │
 │  ├─ 📌 FASE 1: CIERRE DEL BLOQUE COMERCIAL Y PLATAFORMA                    │
