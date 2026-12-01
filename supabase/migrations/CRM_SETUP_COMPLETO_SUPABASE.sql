@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS crm_leads (
   status VARCHAR(30) NOT NULL DEFAULT 'lead_por_visitar'
     CHECK (status IN ('lead_por_visitar', 'contactado', 'piloto_14_dias', 'en_negociacion', 'ganado', 'perdido')),
   target_plan VARCHAR(30) NOT NULL DEFAULT 'carta_15'
-    CHECK (target_plan IN ('carta_15', 'mozo_47', 'fundador_50', 'full_97', 'carta_39', 'sala_69', 'full_99', 'suite_139')),
+    CHECK (target_plan IN ('tarjeta_resenas', 'carta_15', 'mozo_47', 'fundador_50', 'full_97', 'carta_39', 'sala_69', 'full_99', 'suite_139')),
   mrr_projected NUMERIC(8,2) NOT NULL DEFAULT 15.00,
   pilot_start_date DATE,
   pilot_end_date DATE,
@@ -94,7 +94,7 @@ ALTER TABLE crm_leads ADD CONSTRAINT crm_leads_lead_score_check
 
 ALTER TABLE crm_leads DROP CONSTRAINT IF EXISTS crm_leads_target_plan_check;
 ALTER TABLE crm_leads ADD CONSTRAINT crm_leads_target_plan_check
-  CHECK (target_plan IN ('carta_15', 'mozo_47', 'fundador_50', 'full_97', 'carta_39', 'sala_69', 'full_99', 'suite_139'));
+  CHECK (target_plan IN ('tarjeta_resenas', 'carta_15', 'mozo_47', 'fundador_50', 'full_97', 'carta_39', 'sala_69', 'full_99', 'suite_139'));
 
 ALTER TABLE crm_leads DROP CONSTRAINT IF EXISTS crm_leads_review_stand_mode_check;
 ALTER TABLE crm_leads ADD CONSTRAINT crm_leads_review_stand_mode_check

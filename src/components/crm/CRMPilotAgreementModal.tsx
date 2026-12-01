@@ -14,7 +14,7 @@ import {
   Store,
   DollarSign
 } from 'lucide-react'
-import { CRMLead, CRMPlan, PilotAgreement, PLAN_PRICING } from '@/types/crm.types'
+import { CRMLead, CRMPlan, PilotAgreement, PLAN_PRICING, REVIEW_STAND_PRICE_EUR, isOneTimePlan } from '@/types/crm.types'
 
 interface CRMPilotAgreementModalProps {
   lead: CRMLead
@@ -23,17 +23,18 @@ interface CRMPilotAgreementModalProps {
   onAgreementSigned: (leadId: string, agreement: PilotAgreement) => Promise<void>
 }
 
-const ACTIVE_PLANS: readonly CRMPlan[] = ['carta_15', 'mozo_47', 'fundador_50', 'full_97'] as const
+const ACTIVE_PLANS: readonly CRMPlan[] = ['tarjeta_resenas', 'carta_15', 'mozo_47', 'full_97', 'fundador_50'] as const
 
 const PLAN_NAMES: Record<CRMPlan, string> = {
+  tarjeta_resenas: `Tarjeta Reseñas (${REVIEW_STAND_PRICE_EUR} € pago único)`,
   carta_15: 'Carta QR Digital (15 €/mes)',
   mozo_47: 'Plan Mozo / Sala (47 €/mes)',
-  fundador_50: 'Promo Fundador Full (50 €/mes)',
-  full_97: 'Plan Full Suite (97 €/mes)',
+  full_97: 'Sistema Completo (97 €/mes)',
+  fundador_50: 'Promo Fundador Completo (50 €/mes)',
   carta_39: 'Carta QR Digital (15 €/mes)',
   sala_69: 'Plan Mozo / Sala (47 €/mes)',
-  full_99: 'Plan Full Suite (97 €/mes)',
-  suite_139: 'Plan Full Suite (97 €/mes)',
+  full_99: 'Sistema Completo (97 €/mes)',
+  suite_139: 'Sistema Completo (97 €/mes)',
 }
 
 export function CRMPilotAgreementModal(props: CRMPilotAgreementModalProps) {
@@ -295,7 +296,9 @@ function CRMPilotAgreementModalContent({
                       >
                         <div className="font-bold text-white">{PLAN_NAMES[planKey].split('(')[0]}</div>
                         <div className="text-[10px] font-mono text-emerald-400">
-                          {PLAN_PRICING[planKey]} €/mes (post-piloto)
+                          {isOneTimePlan(planKey)
+                            ? `${PLAN_PRICING[planKey]} € pago único`
+                            : `${PLAN_PRICING[planKey]} €/mes (post-piloto)`}
                         </div>
                       </button>
                     )

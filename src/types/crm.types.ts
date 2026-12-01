@@ -7,6 +7,7 @@ export type CRMStatus =
   | 'perdido'
 
 export type CRMPlan =
+  | 'tarjeta_resenas'
   | 'carta_15'
   | 'fundador_50'
   | 'mozo_47'
@@ -299,6 +300,7 @@ export const REVIEW_STAND_PRICE_EUR = 25
 export type ReviewStandMode = 'none' | 'included_carta' | 'standalone_20'
 
 export const PLAN_PRICING: Record<CRMPlan, number> = {
+  tarjeta_resenas: REVIEW_STAND_PRICE_EUR,
   carta_15: 15,
   mozo_47: 47,
   fundador_50: 50,
@@ -308,6 +310,118 @@ export const PLAN_PRICING: Record<CRMPlan, number> = {
   sala_69: 47,
   full_99: 97,
   suite_139: 97,
+}
+
+export interface CRMPlanLadderItem {
+  id: CRMPlan
+  step: number
+  name: string
+  shortName: string
+  priceEur: number
+  isOneTime: boolean
+  priceText: string
+  tagline: string
+}
+
+/**
+ * Escalera comercial oficial de menor a mayor entrada:
+ * 1. Tarjeta Reseñas (puerta de entrada, 25 € pago único)
+ * 2. Carta QR (15 €/mes)
+ * 3. Plan Mozo (47 €/mes)
+ * 4. Sistema Completo (97 €/mes) + Promo Fundador (50 €/mes)
+ */
+export const CRM_PLAN_LADDER: readonly CRMPlanLadderItem[] = [
+  {
+    id: 'tarjeta_resenas',
+    step: 1,
+    name: 'Tarjeta Reseñas',
+    shortName: 'Tarjeta Reseñas',
+    priceEur: REVIEW_STAND_PRICE_EUR,
+    isOneTime: true,
+    priceText: `${REVIEW_STAND_PRICE_EUR} € único`,
+    tagline: 'Puerta de entrada · QR + NFC',
+  },
+  {
+    id: 'carta_15',
+    step: 2,
+    name: 'Carta QR',
+    shortName: 'Carta QR',
+    priceEur: CARTA_QR_PRICE_EUR,
+    isOneTime: false,
+    priceText: `${CARTA_QR_PRICE_EUR} €/mes`,
+    tagline: 'Carta digital editable',
+  },
+  {
+    id: 'mozo_47',
+    step: 3,
+    name: 'Plan Mozo',
+    shortName: 'Plan Mozo',
+    priceEur: 47,
+    isOneTime: false,
+    priceText: '47 €/mes',
+    tagline: 'Sala, llamador y comandero',
+  },
+  {
+    id: 'full_97',
+    step: 4,
+    name: 'Sistema Completo',
+    shortName: 'Sistema Completo',
+    priceEur: 97,
+    isOneTime: false,
+    priceText: '97 €/mes',
+    tagline: 'Carta + Sala + Cocina KDS',
+  },
+  {
+    id: 'fundador_50',
+    step: 5,
+    name: 'Promo Fundador',
+    shortName: 'Fundador',
+    priceEur: 50,
+    isOneTime: false,
+    priceText: '50 €/mes',
+    tagline: 'Completo · Tarifa fundador',
+  },
+] as const
+
+export const isOneTimePlan = (plan: CRMPlan | null | undefined): boolean =>
+  plan === 'tarjeta_resenas'
+
+export const getCRMPlanLabel = (plan: CRMPlan | null | undefined): string => {
+  switch (plan) {
+    case 'tarjeta_resenas':
+      return 'Tarjeta Reseñas'
+    case 'carta_15':
+    case 'carta_39':
+      return 'Carta QR'
+    case 'mozo_47':
+    case 'sala_69':
+      return 'Plan Mozo'
+    case 'fundador_50':
+      return 'Promo Fundador'
+    case 'full_97':
+    case 'full_99':
+    case 'suite_139':
+      return 'Sistema Completo'
+    default:
+      return 'Carta QR'
+  }
+}
+
+export const formatCRMLeadPrice = (lead: {
+  target_plan?: CRMPlan | null
+  mrr_projected?: number | null
+  review_stand_fee_eur?: number | null
+}): string => {
+  const plan = lead.target_plan || 'carta_15'
+  if (isOneTimePlan(plan)) {
+    const amount =
+      (typeof lead.review_stand_fee_eur === 'number' && lead.review_stand_fee_eur > 0
+        ? lead.review_stand_fee_eur
+        : lead.mrr_projected) ?? REVIEW_STAND_PRICE_EUR
+    return `${amount} € único`
+  }
+  const monthly = lead.mrr_projected ?? PLAN_PRICING[plan] ?? CARTA_QR_PRICE_EUR
+  return `${monthly} €/mes`
 }
 
 export interface PilotChecklist {

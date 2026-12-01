@@ -25,7 +25,7 @@ import {
   Plus,
   Check
 } from 'lucide-react'
-import { CRMLead, CRMPlan, CRMStatus, POS_SYSTEM_CONFIG } from '@/types/crm.types'
+import { CRMLead, CRMPlan, CRMStatus, POS_SYSTEM_CONFIG, formatCRMLeadPrice } from '@/types/crm.types'
 import { PLAN_PRICING } from '@/types/crm.types'
 import {
   getLeadCoordinates,
@@ -672,7 +672,7 @@ export function CRMMap({
             </div>
 
             <div className="font-mono text-emerald-400 font-bold">
-              {selectedLead.mrr_projected || PLAN_PRICING[selectedLead.target_plan] || 15} €/mes
+              {formatCRMLeadPrice(selectedLead)}
             </div>
           </div>
 

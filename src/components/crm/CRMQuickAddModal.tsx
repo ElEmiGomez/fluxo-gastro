@@ -2,7 +2,17 @@
 
 import React, { useState } from 'react'
 import { X, Plus, Store, MapPin, User, Phone, MessageSquare, DollarSign, Sparkles } from 'lucide-react'
-import { CRMCity, CRMICP, CRMLead, CRMPlan, CRMStatus, PLAN_PRICING } from '@/types/crm.types'
+import {
+  CRMCity,
+  CRMICP,
+  CRMLead,
+  CRMPlan,
+  CRMStatus,
+  CRM_PLAN_LADDER,
+  PLAN_PRICING,
+  REVIEW_STAND_PRICE_EUR,
+  isOneTimePlan,
+} from '@/types/crm.types'
 
 interface CRMQuickAddModalProps {
   isOpen: boolean
@@ -87,7 +97,9 @@ export function CRMQuickAddModal({
         score: score,
         status: status,
         target_plan: targetPlan,
-        mrr_projected: PLAN_PRICING[targetPlan] || 15,
+        mrr_projected: PLAN_PRICING[targetPlan] ?? 15,
+        review_stand_mode: isOneTimePlan(targetPlan) ? 'standalone_20' : null,
+        review_stand_fee_eur: isOneTimePlan(targetPlan) ? REVIEW_STAND_PRICE_EUR : null,
         pilot_start_date: status === 'piloto_14_dias' ? new Date().toISOString().split('T')[0] : null,
         pilot_end_date: status === 'piloto_14_dias' ? new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0] : null,
         last_visit_date: status !== 'lead_por_visitar' ? new Date().toISOString() : null,
@@ -288,17 +300,19 @@ export function CRMQuickAddModal({
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">
-                Plan Sugerido (MRR)
+                Plan Objetivo (Escalera Comercial)
               </label>
               <select
                 value={targetPlan}
                 onChange={(e) => setTargetPlan(e.target.value as CRMPlan)}
                 className="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500 font-medium"
               >
-                <option value="carta_15">Carta QR — 15 €/mes</option>
-                <option value="mozo_47">Plan Mozo — 47 €/mes</option>
-                <option value="fundador_50">Promo Fundador Full — 50 €/mes</option>
-                <option value="full_97">Plan Full — 97 €/mes</option>
+                {CRM_PLAN_LADDER.map((pl) => (
+                  <option key={pl.id} value={pl.id}>
+                    {pl.step <= 4 ? `${pl.step}. ` : '★ '}
+                    {pl.name} — {pl.priceText}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

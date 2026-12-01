@@ -51,6 +51,10 @@ import {
   CRMMetrics,
   CRMPlan,
   CRMStatus,
+  CRM_PLAN_LADDER,
+  formatCRMLeadPrice,
+  getCRMPlanLabel,
+  isOneTimePlan,
   POS_SYSTEM_CONFIG,
   NOIA_COMMERCIAL_EVENTS,
   normalizeICP,
@@ -1628,10 +1632,12 @@ export default function CRMAdminPage() {
                 }`}
               >
                 <option value="all">Todos los Planes</option>
-                <option value="carta_15">Carta 15€</option>
-                <option value="mozo_47">Mozo 47€</option>
-                <option value="fundador_50">Fundador 50€</option>
-                <option value="full_97">Full 97€</option>
+                {CRM_PLAN_LADDER.map((pl) => (
+                  <option key={pl.id} value={pl.id}>
+                    {pl.step <= 4 ? `${pl.step}. ` : '★ '}
+                    {pl.name} — {pl.priceText}
+                  </option>
+                ))}
               </select>
 
               {/* Filtro Estado */}
@@ -1998,8 +2004,13 @@ export default function CRMAdminPage() {
 
                               {/* Pie de Tarjeta: MRR y Selector Rápido Móvil */}
                               <div className="mt-3 pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs">
-                                <span className="text-[11px] font-mono text-emerald-600 font-bold">
-                                  {lead.mrr_projected} €/mes
+                                <span
+                                  className={`text-[11px] font-mono font-bold ${
+                                    isOneTimePlan(lead.target_plan) ? 'text-amber-600' : 'text-emerald-600'
+                                  }`}
+                                  title={getCRMPlanLabel(lead.target_plan)}
+                                >
+                                  {formatCRMLeadPrice(lead)}
                                 </span>
 
                                 <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -2218,8 +2229,17 @@ export default function CRMAdminPage() {
                               {STATUS_COLUMNS.find((c) => c.id === lead.status)?.title}
                             </span>
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-emerald-600 font-bold whitespace-nowrap">
-                            {lead.mrr_projected} €/mes
+                          <td className="px-4 py-3.5 whitespace-nowrap">
+                            <span
+                              className={`block font-mono font-bold ${
+                                isOneTimePlan(lead.target_plan) ? 'text-amber-600' : 'text-emerald-600'
+                              }`}
+                            >
+                              {formatCRMLeadPrice(lead)}
+                            </span>
+                            <span className="block text-[10px] text-slate-400">
+                              {getCRMPlanLabel(lead.target_plan)}
+                            </span>
                           </td>
                           <td className="px-4 py-3.5 text-slate-500 whitespace-nowrap">
                             {lead.contact_phone || 'Sin registrar'}

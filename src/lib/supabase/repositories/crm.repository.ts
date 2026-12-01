@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createServerClient } from '../server'
 import { isSupabaseConfigured } from '../client'
-import { CRMLead, CRMMetrics, CRMPlan, CRMStatus, CARTA_QR_PRICE_EUR, PLAN_PRICING, normalizeLeadCity } from '@/types/crm.types'
+import { CRMLead, CRMMetrics, CRMPlan, CRMStatus, CARTA_QR_PRICE_EUR, REVIEW_STAND_PRICE_EUR, PLAN_PRICING, normalizeLeadCity } from '@/types/crm.types'
 import { NOIA_INITIAL_LEADS } from '@/lib/crm/noia-seed-data'
 import crmLeadsSnapshot from '@/lib/crm/crm-leads-snapshot.json'
 import { normalizeSlug } from '@/lib/slugify'
@@ -160,12 +160,12 @@ export function calculateCRMMetrics(leads: CRMLead[]): CRMMetrics {
 
     if (lead.status === 'ganado') {
       wonCount += 1
-      wonMRR += Number(lead.mrr_projected || PLAN_PRICING[lead.target_plan] || CARTA_QR_PRICE_EUR)
+      wonMRR += Number(lead.mrr_projected ?? PLAN_PRICING[lead.target_plan] ?? CARTA_QR_PRICE_EUR)
     } else if (lead.status === 'piloto_14_dias') {
       activePilotsCount += 1
-      pipelineMRR += Number(lead.mrr_projected || PLAN_PRICING[lead.target_plan] || CARTA_QR_PRICE_EUR)
+      pipelineMRR += Number(lead.mrr_projected ?? PLAN_PRICING[lead.target_plan] ?? CARTA_QR_PRICE_EUR)
     } else if (lead.status === 'contactado' || lead.status === 'en_negociacion') {
-      pipelineMRR += Number(lead.mrr_projected || PLAN_PRICING[lead.target_plan] || CARTA_QR_PRICE_EUR)
+      pipelineMRR += Number(lead.mrr_projected ?? PLAN_PRICING[lead.target_plan] ?? CARTA_QR_PRICE_EUR)
     }
   })
 
@@ -278,12 +278,17 @@ export async function createCRMLead(
   leadData: Omit<CRMLead, 'id' | 'created_at' | 'updated_at'>
 ): Promise<CRMLead> {
   const now = new Date().toISOString()
-  const mrr = leadData.mrr_projected || PLAN_PRICING[leadData.target_plan] || CARTA_QR_PRICE_EUR
+  const mrr = leadData.mrr_projected ?? PLAN_PRICING[leadData.target_plan] ?? CARTA_QR_PRICE_EUR
+  const isReviewCardEntry = leadData.target_plan === 'tarjeta_resenas'
 
   const newLead: CRMLead = normalizeLeadRecord({
     ...leadData,
     id: crypto.randomUUID ? crypto.randomUUID() : `crm-lead-${Date.now()}`,
     mrr_projected: mrr,
+    review_stand_mode:
+      leadData.review_stand_mode ?? (isReviewCardEntry ? 'standalone_20' : null),
+    review_stand_fee_eur:
+      leadData.review_stand_fee_eur ?? (isReviewCardEntry ? REVIEW_STAND_PRICE_EUR : null),
     attachments: leadData.attachments || [],
     created_at: now,
     updated_at: now,
@@ -393,6 +398,14 @@ export async function updateCRMLead(
   if (normalizedUpdates.target_plan && normalizedUpdates.mrr_projected === undefined) {
     normalizedUpdates.mrr_projected = PLAN_PRICING[normalizedUpdates.target_plan]
   }
+  if (normalizedUpdates.target_plan === 'tarjeta_resenas') {
+    if (!normalizedUpdates.review_stand_mode || normalizedUpdates.review_stand_mode === 'none') {
+      normalizedUpdates.review_stand_mode = 'standalone_20'
+    }
+    if (normalizedUpdates.review_stand_fee_eur === undefined || normalizedUpdates.review_stand_fee_eur === null || normalizedUpdates.review_stand_fee_eur === 0) {
+      normalizedUpdates.review_stand_fee_eur = REVIEW_STAND_PRICE_EUR
+    }
+  }
 
   if (normalizedUpdates.status === 'piloto_14_dias' && !normalizedUpdates.pilot_start_date) {
     const start = new Date()
@@ -432,6 +445,8 @@ export async function updateCRMLead(
 
       if (!error && data) {
         remoteResult = data as CRMLead
+      } else if (error) {
+        console.error('[CRM Repository] Error al actualizar en Supabase:', error)
       }
     } catch (e) {
       console.warn('[CRM Repository] Error al actualizar en Supabase, aplicando localmente:', e)

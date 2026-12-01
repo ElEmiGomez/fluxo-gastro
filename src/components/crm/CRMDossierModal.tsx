@@ -13,7 +13,7 @@ import {
   HelpCircle,
   QrCode
 } from 'lucide-react'
-import { CRMLead, PLAN_PRICING } from '@/types/crm.types'
+import { CRMLead, PLAN_PRICING, getCRMPlanLabel, isOneTimePlan } from '@/types/crm.types'
 
 interface CRMDossierModalProps {
   lead: CRMLead | null
@@ -25,7 +25,8 @@ export function CRMDossierModal({ lead, isOpen, onClose }: CRMDossierModalProps)
   if (!isOpen || !lead) return null
 
   const targetPlan = lead.target_plan || 'carta_15'
-  const monthlyPrice = PLAN_PRICING[targetPlan] || 15
+  const oneTime = isOneTimePlan(targetPlan)
+  const monthlyPrice = PLAN_PRICING[targetPlan] ?? 15
   const dailyCost = (monthlyPrice / 30).toFixed(2)
   const ivaAmount = (monthlyPrice * 0.21).toFixed(2)
   const totalWithIva = (monthlyPrice * 1.21).toFixed(2)
@@ -146,9 +147,11 @@ export function CRMDossierModal({ lead, isOpen, onClose }: CRMDossierModalProps)
                   Modalidad Asignada
                 </span>
                 <p className="text-sm font-bold text-blue-700">
-                  Plan {targetPlan.replace('_', ' ').toUpperCase()}
+                  {getCRMPlanLabel(targetPlan)}
                 </p>
-                <p className="text-slate-500 font-mono">{monthlyPrice} €/mes + IVA</p>
+                <p className="text-slate-500 font-mono">
+                  {oneTime ? `${monthlyPrice} € pago único + IVA` : `${monthlyPrice} €/mes + IVA`}
+                </p>
               </div>
             </div>
 
@@ -202,7 +205,7 @@ export function CRMDossierModal({ lead, isOpen, onClose }: CRMDossierModalProps)
                   <div className="text-sm font-bold text-slate-900">{monthlyPrice},00 €</div>
                   <div className="text-[10px] text-slate-500 mt-1">IVA (21%): {ivaAmount} €</div>
                   <div className="text-xs font-black text-blue-700 border-t border-slate-200 pt-1 mt-1">
-                    Total: {totalWithIva} €/mes
+                    Total: {totalWithIva} {oneTime ? '€ único' : '€/mes'}
                   </div>
                 </div>
               </div>

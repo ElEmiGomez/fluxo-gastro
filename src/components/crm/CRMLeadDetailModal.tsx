@@ -58,6 +58,8 @@ import {
   PilotAgreement,
   PilotChecklist,
   PLAN_PRICING,
+  CRM_PLAN_LADDER,
+  isOneTimePlan,
   CARTA_QR_PRICE_EUR,
   REVIEW_STAND_PRICE_EUR,
   ReviewStandMode,
@@ -942,8 +944,14 @@ function CRMLeadDetailModalContent({
               <div className="ml-auto flex items-center gap-1 text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-xl border border-emerald-500/20">
                 <DollarSign className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  {PLAN_PRICING[targetPlan]} €/mes
-                  {reviewStandMode === 'standalone_20' ? ` + ${REVIEW_STAND_PRICE_EUR}€ único` : ''}
+                  {isOneTimePlan(targetPlan) ? (
+                    `${REVIEW_STAND_PRICE_EUR} € único`
+                  ) : (
+                    <>
+                      {PLAN_PRICING[targetPlan]} €/mes
+                      {reviewStandMode === 'standalone_20' ? ` + ${REVIEW_STAND_PRICE_EUR}€ único` : ''}
+                    </>
+                  )}
                 </span>
               </div>
             </div>
@@ -1710,41 +1718,70 @@ function CRMLeadDetailModalContent({
               borderClass="border-amber-500/25"
               summary={
                 <span>
-                  {PLAN_PRICING[targetPlan]} €/mes ·{' '}
-                  {reviewStandMode === 'standalone_20'
-                    ? `Expositor ${REVIEW_STAND_PRICE_EUR} €`
-                    : reviewStandMode === 'included_carta'
-                      ? 'Expositor Incluido'
-                      : 'Sin expositor'}
+                  {isOneTimePlan(targetPlan) ? (
+                    `Tarjeta Reseñas · ${REVIEW_STAND_PRICE_EUR} € pago único`
+                  ) : (
+                    <>
+                      {PLAN_PRICING[targetPlan]} €/mes ·{' '}
+                      {reviewStandMode === 'standalone_20'
+                        ? `Expositor ${REVIEW_STAND_PRICE_EUR} €`
+                        : reviewStandMode === 'included_carta'
+                          ? 'Expositor Incluido'
+                          : 'Sin expositor'}
+                    </>
+                  )}
                 </span>
               }
             >
-              {/* Plan Objetivo Comercial */}
+              {/* Escalera Comercial: Tarjeta Reseñas -> Carta QR -> Plan Mozo -> Sistema Completo */}
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-2">
-                  Plan Objetivo Comercial
+                  Escalera Comercial (Plan Objetivo)
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {[
-                    { id: 'carta_15', name: 'Carta QR', price: `${CARTA_QR_PRICE_EUR} €/mes` },
-                    { id: 'mozo_47', name: 'Plan Mozo', price: '47 €/mes' },
-                    { id: 'fundador_50', name: 'Full Fundador', price: '50 €/mes' },
-                    { id: 'full_97', name: 'Plan Full', price: '97 €/mes' },
-                  ].map((pl) => (
-                    <button
-                      key={pl.id}
-                      type="button"
-                      onClick={() => setTargetPlan(pl.id as CRMPlan)}
-                      className={`p-2.5 rounded-xl text-xs font-medium border text-left transition ${
-                        targetPlan === pl.id
-                          ? 'bg-blue-600/20 border-blue-500 text-blue-300 shadow-sm'
-                          : 'bg-slate-800/60 border-slate-700/60 text-slate-400 hover:bg-slate-800'
-                      }`}
-                    >
-                      <div className="font-bold text-white">{pl.name}</div>
-                      <div className="text-[11px] text-emerald-400 font-mono mt-0.5">{pl.price}</div>
-                    </button>
-                  ))}
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  {CRM_PLAN_LADDER.map((pl) => {
+                    const isEntry = pl.id === 'tarjeta_resenas'
+                    const isSelected = targetPlan === pl.id
+                    return (
+                      <button
+                        key={pl.id}
+                        type="button"
+                        onClick={() => {
+                          setTargetPlan(pl.id)
+                          if (isEntry && reviewStandMode === 'none') {
+                            setReviewStandMode('standalone_20')
+                          }
+                        }}
+                        className={`p-2.5 rounded-xl text-xs font-medium border text-left transition ${
+                          isSelected
+                            ? isEntry
+                              ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-sm'
+                              : 'bg-blue-600/20 border-blue-500 text-blue-300 shadow-sm'
+                            : 'bg-slate-800/60 border-slate-700/60 text-slate-400 hover:bg-slate-800'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1 mb-0.5">
+                          <span
+                            className={`text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                              isEntry
+                                ? 'bg-amber-500/20 text-amber-300'
+                                : 'bg-slate-700/70 text-slate-300'
+                            }`}
+                          >
+                            {pl.step <= 4 ? `Paso ${pl.step}` : 'Promo'}
+                          </span>
+                        </div>
+                        <div className="font-bold text-white leading-tight mt-1">{pl.name}</div>
+                        <div
+                          className={`text-[11px] font-mono mt-0.5 ${
+                            pl.isOneTime ? 'text-amber-300' : 'text-emerald-400'
+                          }`}
+                        >
+                          {pl.priceText}
+                        </div>
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
 
