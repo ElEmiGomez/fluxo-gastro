@@ -85,7 +85,7 @@ flowchart TD
 │  │     • [x] Entregable A (/demo/mi-valle): Carta QR vídeo sin saltos      │
 │  │     • [x] Entregable B (/demo/mi-valle/tv): TV 16:9 Broadcast Opción A  │
 │  │     • [x] Respaldo offline MP4 Remotion v4 (TV 16:9 y Carta QR 9:16)    │
-│  ├─ [📋 Tarea 10] Seguimiento a Helver (Diplomático) [Hoy 01/12]           │
+│  ├─ [x] Tarea 10: Seguimiento a Helver (Diplomático)                       │
 │  │     (Revisar logo, armar bocetos + vídeo muestra física para cerrar 25€)│
 │  ├─ [📋 Tarea 11] Imprimir cartel del Diplomático [Mañana 02/12]           │
 │  │     (Imprimir y plastificar en mate si Helver confirma el boceto)       │

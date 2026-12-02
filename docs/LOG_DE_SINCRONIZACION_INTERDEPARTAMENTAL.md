@@ -6,6 +6,12 @@
 
 ## 🕒 Registro de Eventos y Actualizaciones
 
+### [2026-12-02 13:33] — Cierre de Tarea 10: Seguimiento a Helver (Café Bar Diplomático)
+* **Departamentos Sincronizados:** Marketing & Ventas (Depto 2) y Organización General (Depto 1).
+* **Estado:** Marcada como completada `[x]`.
+
+---
+
 ### [2026-12-01 16:10] — Cierre Integral Tarea 9 (Mi Valle QR + TV 16:9), Escalera CRM (`Tarjeta Reseñas`) y Arte Final Imprenta Rojas Chan
 * **Departamentos Sincronizados:** Organización General (Depto 1), Marketing & Ventas (Depto 2), Diseño de Marca & UI (Depto 3) e Ingeniería & Producto / Program Data (Depto 4).
 * **Entregables Completados y Desplegados en Producción (`origin/main`):**
