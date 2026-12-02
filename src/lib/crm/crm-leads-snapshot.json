@@ -846,7 +846,7 @@
     "recommended_pitch": "cartel_resenas",
     "attachments": [],
     "custom_slug": "cafe-bar-diplomatico",
-    "logo_url": null,
+    "logo_url": "/images/diplomatico-logo.png",
     "enable_review_gatekeeper": false,
     "review_stand_mode": "standalone_20",
     "review_stand_fee_eur": 25,
