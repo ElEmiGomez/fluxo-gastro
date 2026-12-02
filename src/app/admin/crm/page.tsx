@@ -144,6 +144,11 @@ const KitDeCalleView = dynamic(
   { ssr: false, loading: SuiteSpinner }
 )
 
+const ReviewAiCrmHub = dynamic(
+  () => import('@/components/crm/ReviewAiCrmHub').then((m) => m.ReviewAiCrmHub),
+  { ssr: false, loading: SuiteSpinner }
+)
+
 export default function CRMAdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false)
   const [checkingAuth, setCheckingAuth] = useState<boolean>(true)
@@ -151,7 +156,7 @@ export default function CRMAdminPage() {
   const [metrics, setMetrics] = useState<CRMMetrics | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
   const [viewMode, setViewMode] = useState<
-    'kanban' | 'table' | 'map' | 'qr_dinamicos' | 'finanzas' | 'portal' | 'kit'
+    'kanban' | 'table' | 'map' | 'qr_dinamicos' | 'finanzas' | 'portal' | 'kit' | 'reviews_ai'
   >('kanban')
   // Menú plegable de la sección unificada de Códigos QR
   const [qrsMenuOpen, setQrsMenuOpen] = useState(false)
@@ -887,6 +892,19 @@ export default function CRMAdminPage() {
             >
               <DoorOpen className="w-4 h-4 text-indigo-400" />
               <span>Portal del Dueño</span>
+            </button>
+
+            <button
+              onClick={() => setViewMode('reviews_ai')}
+              data-testid="nav-reviews-ai"
+              className={`w-full px-3.5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-3 backdrop-blur-md apple-smooth ${
+                viewMode === 'reviews_ai'
+                  ? 'bg-amber-500/20 border border-amber-400/40 text-amber-300'
+                  : 'bg-white/10 hover:bg-white/[0.18] text-slate-200 border border-white/[0.15]'
+              }`}
+            >
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              <span>Reseñas IA &amp; Cerebro</span>
             </button>
           </div>
 
@@ -2514,6 +2532,9 @@ export default function CRMAdminPage() {
           ) : viewMode === 'kit' ? (
             /* Pestaña 3: Kit de Calle (/demo físico) & QRs Digitales */
             <KitDeCalleView />
+          ) : viewMode === 'reviews_ai' ? (
+            /* Pestaña 4: Reseñas IA & Cerebro Único del Local (Base Voz/WhatsApp) */
+            <ReviewAiCrmHub leads={leads} />
           ) : (
             /* Vista MAPAS Interactivos por Localidad */
             <CRMMap

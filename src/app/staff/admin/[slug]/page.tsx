@@ -14,6 +14,7 @@ import { AdminAiImporter } from '@/components/admin/AdminAiImporter'
 import { AdminProductModal } from '@/components/admin/AdminProductModal'
 import { AdminDailyMenuManager } from '@/components/admin/AdminDailyMenuManager'
 import { AdminLoyaltyManager } from '@/components/admin/AdminLoyaltyManager'
+import { ReviewAiWorkspace } from '@/components/reviews/ReviewAiWorkspace'
 import { FluxoCopilot } from '@/components/admin/FluxoCopilot'
 
 
@@ -158,6 +159,14 @@ export default function AdminMenuPage() {
             {activeTab === 'loyalty' && (
               <AdminLoyaltyManager
                 slug={slug}
+                onToast={showToast}
+              />
+            )}
+
+            {activeTab === 'reviews_ai' && (
+              <ReviewAiWorkspace
+                slug={slug}
+                mode="staff"
                 onToast={showToast}
               />
             )}

@@ -1,6 +1,6 @@
 import { Product, Category, CourseType } from '@/types/database.types'
 
-export type AdminTab = 'products' | 'categories' | 'daily_menu' | 'ai_import' | 'loyalty'
+export type AdminTab = 'products' | 'categories' | 'daily_menu' | 'ai_import' | 'loyalty' | 'reviews_ai'
 
 export type StagingActionType = 'create' | 'update_price' | 'update_stock' | 'unchanged'
 

@@ -96,6 +96,15 @@ export function AdminHeader({
             <Award className={`w-3.5 h-3.5 ${activeTab === 'loyalty' ? 'text-slate-950' : 'text-amber-400'}`} />
             <span>Fidelización</span>
           </button>
+          <button
+            onClick={() => onTabChange('reviews_ai')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'reviews_ai' ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-400/20 font-black' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-700/50 font-bold'
+            }`}
+          >
+            <Sparkles className={`w-3.5 h-3.5 ${activeTab === 'reviews_ai' ? 'text-slate-950' : 'text-amber-400'}`} />
+            <span>Reseñas IA</span>
+          </button>
         </div>
       </div>
     </header>
