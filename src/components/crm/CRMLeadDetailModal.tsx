@@ -2025,22 +2025,37 @@ function CRMLeadDetailModalContent({
                           </div>
                         </div>
                       ) : (
-                        <div className="h-24 w-full bg-slate-950 flex flex-col items-center justify-center p-2 text-center">
-                          <Paperclip className="w-6 h-6 text-slate-400 mb-1" />
+                        <a
+                          href={att.url}
+                          download={att.name}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="h-24 w-full bg-slate-950 hover:bg-slate-900 flex flex-col items-center justify-center p-2 text-center transition"
+                          title={`Descargar ${att.name}`}
+                        >
+                          <Paperclip className="w-6 h-6 text-cyan-400 mb-1" />
                           <span className="text-[10px] text-slate-300 truncate w-full px-1">
                             {att.name}
                           </span>
-                        </div>
+                        </a>
                       )}
 
-                      <div className="p-1.5 bg-slate-900 border-t border-slate-800 flex items-center justify-between">
-                        <span className="text-[10px] text-slate-400 truncate flex-1 pr-1 font-mono">
+                      <div className="p-1.5 bg-slate-900 border-t border-slate-800 flex items-center justify-between gap-1">
+                        <span className="text-[10px] text-slate-400 truncate flex-1 pr-1 font-mono" title={att.name}>
                           {att.name}
                         </span>
+                        <a
+                          href={att.url}
+                          download={att.name}
+                          className="text-cyan-400 hover:text-cyan-300 p-0.5 shrink-0"
+                          title={`Descargar ${att.name}`}
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                        </a>
                         <button
                           type="button"
                           onClick={() => handleRemoveAttachment(att.id)}
-                          className="text-slate-500 hover:text-rose-400 p-0.5"
+                          className="text-slate-500 hover:text-rose-400 p-0.5 shrink-0"
                           title="Eliminar"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -2060,12 +2075,22 @@ function CRMLeadDetailModalContent({
                   className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 cursor-pointer"
                   onClick={() => setPreviewImage(null)}
                 >
-                  <div className="relative max-w-3xl max-h-[90vh]">
+                  <div className="relative max-w-3xl max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
                     <img
                       src={previewImage}
                       alt="Previsualización"
-                      className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl"
+                      className="max-w-full max-h-[82vh] object-contain rounded-2xl shadow-2xl"
                     />
+                    <div className="mt-3 flex justify-center">
+                      <a
+                        href={previewImage}
+                        download
+                        className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-lg"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>Descargar imagen</span>
+                      </a>
+                    </div>
                     <button
                       type="button"
                       onClick={() => setPreviewImage(null)}

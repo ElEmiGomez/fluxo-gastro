@@ -856,14 +856,114 @@ export async function renderA4PrintSheetCanvas(
   return a4
 }
 
+/**
+ * Compone una imagen de presentación (Boceto WhatsApp 2000x1600) con Frente + Reverso
+ * enmarcados con sombra sobre fondo slate suave, lista para enviar por WhatsApp al dueño.
+ */
+export async function renderWhatsappPreviewCanvas(
+  format: ReviewStandFormat,
+  opts: ReviewStandCanvasOptions
+): Promise<HTMLCanvasElement> {
+  const frontCanvas =
+    format === 'stand_10x15'
+      ? await renderStand10x15FrontCanvas(opts)
+      : await renderPvcFrontCanvas(opts)
+  const backCanvas =
+    format === 'stand_10x15'
+      ? await renderStand10x15BackCanvas(opts)
+      : await renderPvcBackCanvas(opts)
+
+  const W = 2000
+  const H = 1600
+  const canvas = document.createElement('canvas')
+  canvas.width = W
+  canvas.height = H
+  const ctx = canvas.getContext('2d')!
+
+  const grad = ctx.createLinearGradient(0, 0, W, H)
+  grad.addColorStop(0, '#e2e8f0')
+  grad.addColorStop(1, '#cbd5e1')
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, W, H)
+
+  const title = `Boceto Expositor Reseñas Google — ${
+    opts.isDefaultTemplate ? 'Tu Local' : opts.restaurantName
+  }`
+  ctx.fillStyle = '#0f172a'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'top'
+  fitCanvasFont(ctx, title, 800, 48, W - 160)
+  ctx.fillText(title, W / 2, 74)
+
+  ctx.fillStyle = '#334155'
+  const sub =
+    format === 'stand_10x15'
+      ? 'Formato 10×15 cm a doble cara · Listo para imprimir con enlace directo a Google Maps'
+      : 'Formato Tarjeta PVC 85,6×54 mm a doble cara · Enlace directo a Google Maps'
+  fitCanvasFont(ctx, sub, 600, 27, W - 160)
+  ctx.fillText(sub, W / 2, 140)
+
+  const gap = 76
+  const maxCardW = Math.floor((W - 220 - gap) / 2)
+  const maxCardH = H - 360
+  const scale = Math.min(maxCardW / frontCanvas.width, maxCardH / frontCanvas.height)
+  const cardW = Math.round(frontCanvas.width * scale)
+  const cardH = Math.round(frontCanvas.height * scale)
+  const startX = Math.round((W - (cardW * 2 + gap)) / 2)
+  const startY = Math.round(220 + (maxCardH - cardH) / 2)
+
+  const cards: Array<{ img: HTMLCanvasElement; x: number; label: string }> = [
+    { img: frontCanvas, x: startX, label: 'CARA DELANTERA (FRENTE)' },
+    { img: backCanvas, x: startX + cardW + gap, label: 'PARTE DE ATRÁS (REVERSO)' },
+  ]
+
+  for (const item of cards) {
+    ctx.save()
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.22)'
+    ctx.shadowBlur = 46
+    ctx.shadowOffsetY = 20
+    drawRoundedRect(ctx, item.x, startY, cardW, cardH, 28)
+    ctx.fillStyle = '#ffffff'
+    ctx.fill()
+    ctx.restore()
+
+    ctx.save()
+    drawRoundedRect(ctx, item.x, startY, cardW, cardH, 28)
+    ctx.clip()
+    ctx.drawImage(item.img, item.x, startY, cardW, cardH)
+    ctx.restore()
+
+    ctx.save()
+    drawRoundedRect(ctx, item.x, startY, cardW, cardH, 28)
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.1)'
+    ctx.lineWidth = 2
+    ctx.stroke()
+    ctx.restore()
+
+    ctx.fillStyle = '#475569'
+    ctx.font = `800 22px ${FONT_SANS}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'top'
+    ctx.fillText(item.label, item.x + cardW / 2, startY + cardH + 28)
+  }
+
+  return canvas
+}
+
 export async function downloadReviewStandAsset(
-  kind: 'a4_sheet' | 'front' | 'back',
+  kind: 'a4_sheet' | 'front' | 'back' | 'whatsapp_preview',
   format: ReviewStandFormat,
   opts: ReviewStandCanvasOptions
 ): Promise<void> {
   const baseName = `${opts.isDefaultTemplate ? 'predeterminada' : opts.slug}_${
     format === 'stand_10x15' ? 'peana-10x15' : 'tarjeta-pvc'
   }`
+
+  if (kind === 'whatsapp_preview') {
+    const canvas = await renderWhatsappPreviewCanvas(format, opts)
+    downloadCanvasPng(canvas, `fluxo_resenas_${baseName}_boceto_whatsapp.png`)
+    return
+  }
 
   if (kind === 'a4_sheet') {
     const canvas = await renderA4PrintSheetCanvas(format, opts)

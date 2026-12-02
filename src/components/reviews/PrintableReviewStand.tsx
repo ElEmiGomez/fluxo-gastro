@@ -291,7 +291,7 @@ export function PrintableReviewStand({
   const [logoError, setLogoError] = useState<boolean>(false)
   const [origin, setOrigin] = useState('https://fluxo.es')
   const [copied, setCopied] = useState(false)
-  const [downloading, setDownloading] = useState<'a4_sheet' | 'front' | 'back' | null>(null)
+  const [downloading, setDownloading] = useState<'a4_sheet' | 'front' | 'back' | 'whatsapp_preview' | null>(null)
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.origin) {
@@ -321,7 +321,7 @@ export function PrintableReviewStand({
     }
   }
 
-  const handleDownload = async (kind: 'a4_sheet' | 'front' | 'back') => {
+  const handleDownload = async (kind: 'a4_sheet' | 'front' | 'back' | 'whatsapp_preview') => {
     setDownloading(kind)
     try {
       await downloadReviewStandAsset(kind, format, {
@@ -486,6 +486,20 @@ export function PrintableReviewStand({
                 <Download className="w-4 h-4 shrink-0" />
               )}
               <span>Descargar A4 para Librería</span>
+            </button>
+            <button
+              type="button"
+              disabled={downloading !== null}
+              onClick={() => handleDownload('whatsapp_preview')}
+              className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-slate-950 font-bold text-xs shadow-sm transition-colors whitespace-nowrap"
+              title="Descarga una imagen de presentación Frente + Reverso lista para mandar por WhatsApp"
+            >
+              {downloading === 'whatsapp_preview' ? (
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+              ) : (
+                <Download className="w-4 h-4 shrink-0" />
+              )}
+              <span>Boceto WhatsApp PNG</span>
             </button>
             <button
               type="button"
