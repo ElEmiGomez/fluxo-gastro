@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Emiliano Gómez · Fluxo',
+  title: 'Emiliano Gomez · Fluxo',
   description:
-    'Tarjeta digital de contacto de Emiliano Gómez (Fluxo · Digitalización Gastronómica). Escanea el QR para agendar contacto o escribir por WhatsApp.',
+    'Tarjeta digital de contacto de Emiliano Gomez (Fluxo · Digitalización Gastronómica). Escanea el QR para agendar contacto o escribir por WhatsApp.',
   appleWebApp: {
     capable: true,
     title: 'Emiliano · Fluxo',

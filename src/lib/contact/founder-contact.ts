@@ -1,7 +1,7 @@
 export const FOUNDER_CONTACT = {
   firstName: 'Emiliano',
-  lastName: 'Gómez',
-  fullName: 'Emiliano Gómez',
+  lastName: 'Gomez',
+  fullName: 'Emiliano Gomez',
   organization: 'Fluxo',
   companyFull: 'Fluxo — Digitalización Gastronómica',
   title: 'Fundador · Digitalización Gastronómica',

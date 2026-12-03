@@ -241,8 +241,8 @@ export default function ContactoPage() {
                 size={172}
                 ariaLabel={
                   qrMode === 'vcard'
-                    ? 'QR vCard para agendar a Emiliano Gómez directamente'
-                    : 'QR enlace a la tarjeta web de Emiliano Gómez'
+                    ? 'QR vCard para agendar a Emiliano Gomez directamente'
+                    : 'QR enlace a la tarjeta web de Emiliano Gomez'
                 }
               />
             </button>
