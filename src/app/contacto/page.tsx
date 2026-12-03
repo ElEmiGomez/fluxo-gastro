@@ -1,170 +1,300 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import {
+  UserPlus,
   MessageCircle,
-  Download,
-  ExternalLink,
+  Phone,
+  Globe,
+  Instagram,
+  Share2,
+  Check,
+  QrCode,
   Sparkles,
-  MapPin,
-  Mail,
-  ShieldCheck,
-  Globe
+  Copy,
 } from 'lucide-react'
 import { FluxoLogo } from '@/components/common/FluxoLogo'
+import { InlineQrSvg } from '@/components/contact/InlineQrSvg'
+import {
+  FOUNDER_CONTACT,
+  buildFounderVCard,
+  getFounderWhatsappUrl,
+} from '@/lib/contact/founder-contact'
 
 export default function ContactoPage() {
-  const [copiedWhatsappArg, setCopiedWhatsappArg] = useState(false)
+  const [qrMode, setQrMode] = useState<'vcard' | 'web'>('vcard')
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null)
+  const [copiedPhone, setCopiedPhone] = useState<'es' | 'wa' | null>(null)
 
-  const founder = {
-    name: 'Emiliano Gomez',
-    role: 'Fundador & CEO',
-    company: 'Fluxo — Gastronomic System',
-    whatsappArg: '+54 358 518 7430',    // Para WhatsApp
-    rawWhatsappArg: '5493585187430',    // Formato internacional oficial para wa.me en Argentina
-    email: 'contactofluxosystem@gmail.com',
-    location: 'Noia, Galicia',
-    web: 'https://fluxo-gastro.vercel.app',
-  }
+  const qrValue = useMemo(() => {
+    if (qrMode === 'vcard') {
+      return buildFounderVCard(true)
+    }
+    if (typeof window !== 'undefined' && window.location.origin) {
+      return `${window.location.origin}/contacto`
+    }
+    return FOUNDER_CONTACT.contactCardUrl
+  }, [qrMode])
 
-  // Formato vCard estándar para guardar la ficha en la libreta del teléfono (solo WhatsApp)
-  const vCardContent = [
-    'BEGIN:VCARD',
-    'VERSION:3.0',
-    `FN:${founder.name}`,
-    `ORG:${founder.company}`,
-    `TITLE:${founder.role}`,
-    `item1.TEL:+54 9 358 518-7430`,
-    'item1.X-ABLabel:WhatsApp',
-    `EMAIL:${founder.email}`,
-    `URL:${founder.web}`,
-    'ADR;TYPE=WORK:;;Noia;A Coruña;;Galicia;España',
-    `NOTE:CEO de Fluxo — Digitalización gastronómica. Contacto por WhatsApp: ${founder.whatsappArg}`,
-    'END:VCARD',
-  ].join('\n')
+  const whatsappUrl = useMemo(() => getFounderWhatsappUrl(), [])
 
-  const handleCopyWhatsapp = () => {
-    if (typeof navigator !== 'undefined') {
-      navigator.clipboard.writeText(founder.whatsappArg)
-      setCopiedWhatsappArg(true)
-      setTimeout(() => setCopiedWhatsappArg(false), 2200)
+  const handleCopy = async (value: string, which: 'es' | 'wa') => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopiedPhone(which)
+      setTimeout(() => setCopiedPhone((prev) => (prev === which ? null : prev)), 2000)
+    } catch {
+      // ignore clipboard errors
     }
   }
 
-  const handleDownloadVcf = () => {
-    const blob = new Blob([vCardContent], { type: 'text/vcard;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.setAttribute('download', 'Emiliano_Gomez_Fluxo.vcf')
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+  const handleShare = async () => {
+    const shareUrl =
+      typeof window !== 'undefined' ? window.location.href : FOUNDER_CONTACT.contactCardUrl
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: `${FOUNDER_CONTACT.fullName} · ${FOUNDER_CONTACT.organization}`,
+          text: 'Te dejo mi contacto y la demo de Fluxo:',
+          url: shareUrl,
+        })
+        return
+      } catch {
+        // user cancelled share
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setShareFeedback('Enlace copiado')
+      setTimeout(() => setShareFeedback(null), 2200)
+    } catch {
+      // ignore
+    }
   }
 
-  const whatsappUrl = `https://wa.me/${founder.rawWhatsappArg}?text=${encodeURIComponent(
-    'Hola Emiliano, he escaneado tu tarjeta de contacto de Fluxo y me gustaría tener más información sobre el sistema para mi restaurante.'
-  )}`
-
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center p-4 sm:p-6 font-sans">
-      <div className="w-full max-w-md rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur-xl overflow-hidden animate-in fade-in flex flex-col">
-        {/* Cabecera de Identidad */}
-        <div className="p-6 bg-gradient-to-br from-blue-900/50 via-indigo-900/30 to-slate-900 border-b border-slate-800 text-center relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
+    <main
+      className="min-h-[100dvh] flex items-center justify-center p-4 sm:p-6 text-[#f8fafc] font-sans"
+      style={{
+        background: 'radial-gradient(circle at top, #0f1c2e 0%, #05070a 65%)',
+      }}
+    >
+      <section
+        data-testid="founder-contact-card"
+        className="w-full max-w-[400px] rounded-[26px] bg-[#0c1118] px-5 py-7 text-center relative overflow-hidden"
+        style={{
+          border: '1px solid rgba(0, 255, 136, 0.28)',
+          boxShadow:
+            '0 0 28px rgba(0, 255, 136, 0.14), 0 20px 50px rgba(0, 0, 0, 0.65)',
+        }}
+      >
+        {/* Resplandor superior sutil */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-60 h-32 rounded-full blur-3xl opacity-20"
+          style={{ background: 'linear-gradient(90deg, #00ff88, #00e5ff)' }}
+        />
 
-          {/* Logo Oficial de Fluxo */}
-          <div className="flex justify-center mb-3">
-            <FluxoLogo size={48} />
+        {/* Identidad */}
+        <div className="relative flex flex-col items-center">
+          <div className="mb-3">
+            <FluxoLogo size={42} />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/25 mb-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-            <span>Fundador & CEO</span>
-          </div>
+          <h1 className="text-[23px] font-extrabold tracking-tight text-[#f8fafc] leading-tight">
+            {FOUNDER_CONTACT.fullName}
+          </h1>
 
-          <h1 className="text-2xl font-black text-white tracking-tight">{founder.name}</h1>
-          <p className="text-xs font-semibold text-blue-400 mt-0.5">{founder.company}</p>
-
-          <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400 mt-2 font-medium">
-            <MapPin className="w-3.5 h-3.5 text-slate-500" />
-            <span>{founder.location}</span>
-          </div>
-        </div>
-
-        {/* Acciones Rápidas Móviles */}
-        <div className="p-6 space-y-3 flex-1">
-          {/* 1. Botón Principal: WhatsApp directo (Argentina) */}
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-600/30 transition active:scale-[0.98]"
+          <p
+            className="text-[13.5px] font-bold mt-1"
+            style={{
+              color: '#00ff88',
+              textShadow: '0 0 12px rgba(0, 255, 136, 0.45)',
+            }}
           >
-            <MessageCircle className="w-5 h-5 text-white" />
-            <div className="text-left">
-              <p className="leading-tight">Abrir WhatsApp con Emiliano</p>
-              <p className="text-[10px] text-emerald-200 font-mono font-normal">{founder.whatsappArg}</p>
-            </div>
+            FLUXO · Digitalización Gastronómica
+          </p>
+
+          <p className="text-[12.5px] text-slate-400 leading-relaxed mt-2 mb-4 max-w-[330px]">
+            {FOUNDER_CONTACT.bio}
+          </p>
+
+          {/* Selector de modo QR: Agendar directo (vCard offline) vs Tarjeta web */}
+          <div className="inline-flex items-center p-1 rounded-full bg-white/[0.05] border border-white/10 mb-3.5">
+            <button
+              type="button"
+              onClick={() => setQrMode('vcard')}
+              data-testid="qr-mode-vcard"
+              className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer inline-flex items-center gap-1 ${
+                qrMode === 'vcard'
+                  ? 'bg-[#00ff88] text-[#03110a] shadow-sm'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <QrCode className="w-3 h-3" />
+              <span>Agendar directo</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setQrMode('web')}
+              data-testid="qr-mode-web"
+              className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer inline-flex items-center gap-1 ${
+                qrMode === 'web'
+                  ? 'bg-[#00e5ff] text-[#03110a] shadow-sm'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Tarjeta web</span>
+            </button>
+          </div>
+
+          {/* Marco del QR con glow neón */}
+          <div
+            className="inline-block bg-white p-3 rounded-[20px] mb-2.5"
+            style={{
+              border: `2px solid ${qrMode === 'vcard' ? '#00ff88' : '#00e5ff'}`,
+              boxShadow:
+                qrMode === 'vcard'
+                  ? '0 0 18px rgba(0, 255, 136, 0.35), 0 0 36px rgba(0, 229, 255, 0.14)'
+                  : '0 0 18px rgba(0, 229, 255, 0.38), 0 0 36px rgba(0, 255, 136, 0.14)',
+            }}
+          >
+            <InlineQrSvg
+              value={qrValue}
+              size={188}
+              ariaLabel={
+                qrMode === 'vcard'
+                  ? 'QR vCard para agendar a Emiliano Gómez directamente'
+                  : 'QR enlace a la tarjeta web de Emiliano Gómez'
+              }
+            />
+          </div>
+
+          <p className="text-[12px] font-medium text-[#00e5ff] mb-5">
+            {qrMode === 'vcard'
+              ? 'Escanea con la cámara (iPhone / Android) para agendarme al instante'
+              : 'Escanea para abrir esta tarjeta con WhatsApp y demo en vivo'}
+          </p>
+
+          {/* CTA Principal: Descarga nativa .vcf (abre "Añadir contacto" en iPhone y Android) */}
+          <a
+            href="/api/contact/vcard"
+            data-testid="btn-save-vcard"
+            className="w-full rounded-[14px] py-3.5 px-4 text-[15px] font-extrabold text-[#03110a] flex items-center justify-center gap-2 transition active:scale-[0.98] mb-3"
+            style={{
+              background: 'linear-gradient(90deg, #00ff88, #00e5ff)',
+              boxShadow: '0 0 20px rgba(0, 255, 136, 0.35)',
+            }}
+          >
+            <UserPlus className="w-4.5 h-4.5" />
+            <span>Guardar contacto en el móvil</span>
           </a>
 
-          {/* 2. Bloque Copiar Número de WhatsApp con 1 Toque */}
-          <div className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-xs">💬</span>
-                <div>
-                  <p className="text-[10px] text-slate-400">WhatsApp (Emiliano)</p>
-                  <p className="font-mono text-emerald-400 text-xs font-semibold">{founder.whatsappArg}</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleCopyWhatsapp}
-                className="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-[11px] font-bold border border-emerald-500/30 transition"
-              >
-                {copiedWhatsappArg ? '¡Copiado!' : 'Copiar'}
-              </button>
-            </div>
+          {/* Enlaces directos */}
+          <div className="w-full flex flex-col gap-2.5">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full bg-white/[0.04] hover:border-[#00e5ff] border border-white/10 rounded-[14px] py-3 px-4 text-[13.5px] font-semibold text-white flex items-center justify-between transition"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <MessageCircle className="w-4 h-4 text-[#00ff88]" />
+                <span>WhatsApp directo</span>
+              </span>
+              <span className="text-[12px] text-[#00e5ff] font-bold">Escribir →</span>
+            </a>
+
+            <a
+              href={`tel:${FOUNDER_CONTACT.phoneSpainRaw}`}
+              className="w-full bg-white/[0.04] hover:border-[#00e5ff] border border-white/10 rounded-[14px] py-3 px-4 text-[13.5px] font-semibold text-white flex items-center justify-between transition"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Phone className="w-4 h-4 text-[#00e5ff]" />
+                <span>Llamar (España)</span>
+              </span>
+              <span className="text-[12px] text-slate-300 font-mono">
+                {FOUNDER_CONTACT.phoneSpainDisplay}
+              </span>
+            </a>
+
+            <a
+              href="/demo"
+              className="w-full bg-white/[0.04] hover:border-[#00e5ff] border border-white/10 rounded-[14px] py-3 px-4 text-[13.5px] font-semibold text-white flex items-center justify-between transition"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Globe className="w-4 h-4 text-[#00e5ff]" />
+                <span>Ver demo de Fluxo</span>
+              </span>
+              <span className="text-[12px] text-[#00e5ff] font-bold">Web →</span>
+            </a>
+
+            <a
+              href={FOUNDER_CONTACT.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full bg-white/[0.04] hover:border-[#00e5ff] border border-white/10 rounded-[14px] py-3 px-4 text-[13.5px] font-semibold text-white flex items-center justify-between transition"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Instagram className="w-4 h-4 text-pink-400" />
+                <span>Instagram</span>
+              </span>
+              <span className="text-[12px] text-[#00e5ff] font-semibold">
+                @{FOUNDER_CONTACT.instagramHandle}
+              </span>
+            </a>
+
+            <button
+              type="button"
+              onClick={handleShare}
+              className="w-full bg-white/[0.04] hover:border-[#00e5ff] border border-white/10 rounded-[14px] py-3 px-4 text-[13.5px] font-semibold text-white flex items-center justify-between transition cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                {shareFeedback ? (
+                  <Check className="w-4 h-4 text-[#00ff88]" />
+                ) : (
+                  <Share2 className="w-4 h-4 text-slate-300" />
+                )}
+                <span>{shareFeedback || 'Compartir tarjeta'}</span>
+              </span>
+              <span className="text-[12px] text-[#00e5ff] font-bold">Enviar ↗</span>
+            </button>
           </div>
 
-          {/* 3. Guardar Contacto en la Agenda */}
-          <button
-            type="button"
-            onClick={handleDownloadVcf}
-            className="w-full py-2.5 px-4 rounded-2xl bg-slate-800/90 hover:bg-slate-750 text-slate-200 border border-slate-700 font-semibold text-xs flex items-center justify-between transition active:scale-[0.98]"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
-                <Download className="w-3.5 h-3.5" />
-              </div>
-              <div className="text-left">
-                <p className="text-[10px] text-slate-400">Agenda de contactos</p>
-                <p className="text-white text-xs">Guardar Ficha en el Teléfono (.vcf)</p>
-              </div>
-            </div>
+          {/* Copia rápida de números */}
+          <div className="w-full mt-3 pt-3 border-t border-white/10 flex items-center justify-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => handleCopy(FOUNDER_CONTACT.phoneSpainDisplay, 'es')}
+              className="px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px] font-mono text-slate-300 inline-flex items-center gap-1 cursor-pointer"
+            >
+              {copiedPhone === 'es' ? (
+                <Check className="w-3 h-3 text-[#00ff88]" />
+              ) : (
+                <Copy className="w-3 h-3 text-slate-400" />
+              )}
+              <span>{copiedPhone === 'es' ? 'Copiado ES' : FOUNDER_CONTACT.phoneSpainDisplay}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCopy(FOUNDER_CONTACT.whatsappDisplay, 'wa')}
+              className="px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px] font-mono text-emerald-300 inline-flex items-center gap-1 cursor-pointer"
+            >
+              {copiedPhone === 'wa' ? (
+                <Check className="w-3 h-3 text-[#00ff88]" />
+              ) : (
+                <Copy className="w-3 h-3 text-emerald-400" />
+              )}
+              <span>{copiedPhone === 'wa' ? 'Copiado WA' : `WA ${FOUNDER_CONTACT.whatsappDisplay}`}</span>
+            </button>
+          </div>
 
-            <span className="text-[11px] text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-lg border border-indigo-500/20 font-bold">
-              Guardar
-            </span>
-          </button>
-
-          {/* 5. Demo de Carta Digital */}
-          <a
-            href="/carta/demo"
-            className="w-full py-2.5 px-4 rounded-2xl bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-300 text-xs font-bold flex items-center justify-center gap-2 transition"
-          >
-            <Globe className="w-4 h-4 text-blue-400" />
-            <span>Ver Carta Digital Interactiva en Vivo</span>
-            <ExternalLink className="w-3.5 h-3.5 text-blue-400" />
-          </a>
+          <footer className="mt-4 text-[11.5px] text-slate-500">
+            {FOUNDER_CONTACT.location}
+          </footer>
         </div>
-
-        {/* Pie */}
-        <div className="p-4 bg-slate-950/80 border-t border-slate-800 text-center text-[11px] text-slate-500">
-          <p>© {new Date().getFullYear()} Fluxo — Gastronomic System • Noia, Galicia</p>
-        </div>
-      </div>
+      </section>
     </main>
   )
 }
