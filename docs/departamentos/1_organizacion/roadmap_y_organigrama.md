@@ -2,7 +2,7 @@
 > **Departamento:** Organización General  
 > **Rol:** Chief Operating Officer (COO) & Coordinación General  
 > **Chat Asociado:** [`1dcc3fea-fde9-44f8-bb24-e0e2afd26f22`](conversation://1dcc3fea-fde9-44f8-bb24-e0e2afd26f22)  
-> **Última Actualización:** 01 de Diciembre de 2026
+> **Última Actualización:** 04 de Diciembre de 2026
 
 ---
 
@@ -86,13 +86,15 @@ flowchart TD
 │  │     • [x] Entregable B (/demo/mi-valle/tv): TV 16:9 Broadcast Opción A  │
 │  │     • [x] Respaldo offline MP4 Remotion v4 (TV 16:9 y Carta QR 9:16)    │
 │  ├─ [x] Tarea 10: Seguimiento a Helver (Diplomático)                       │
-│  │     (Revisar logo, armar bocetos + vídeo muestra física para cerrar 25€)│
-│  ├─ [📋 Tarea 11] Imprimir cartel del Diplomático [Mañana 02/12]           │
-│  │     (Imprimir y plastificar en mate si Helver confirma el boceto)       │
-│  ├─ [📋 Tarea 12] Confirmar visitas Fran (Black Ball) y María (Café Sar)   │
-│  │     (Confirmar citas del jueves si respondieron por WhatsApp/mail 02/12)│
-│  ├─ [📋 Tarea 13] Mensajes de seguimiento post-visita Santiago [Vie 04/12] │
-│  │     (Enviar seguimiento a los locales visitados el jueves en Santiago)  │
+│  │     (Logo vectorial + boceto enviados; diferido por vacaciones a 04/27) │
+│  ├─ [x] Tarea 11: Imprimir y entregar expositor Rojas Chan (03/12)         │
+│  │     (1ª VENTA CERRADA Y COBRADA: 20 € único · COGS ~4,40 € · 78% mg)   │
+│  ├─ [x] Tarea 12: Demo Mi Valle + Contacto natural La Taquilla (Fran)      │
+│  │     (Mi Valle stand-by positivo; La Taquilla/Black Ball en seguimiento) │
+│  ├─ [x] Reseñas IA + Cerebro del Local & Tarjeta Digital (/contacto)       │
+│  │     (Gemini live en Vercel + pase vCard offline sin NFC en producción)  │
+│  ├─ [📋 Tarea 13] Seguimiento post-jornada Santiago 03/12 [Vie 04/12+]     │
+│  │     (Cortesía Rojas Chan · Suave Mi Valle · Café pendiente La Taquilla) │
 │  │                                                                         │
 │  ├─ 📌 FASE 1: CIERRE DEL BLOQUE COMERCIAL Y PLATAFORMA                    │
 │  │  ├─ [x] Tarea 4: Smoke Test y Validación en Local (Pruebas de Flujo)    │
@@ -260,30 +262,31 @@ graph TD
 ### 📍 Fase 4: Santiago de Compostela (Escalado Urbano)
 * **Estado:** 🟢 **EN EJECUCIÓN ACTIVA — Prospección de Campo Ensanche (Inicio 28/11/2026)**
 * **Ámbito Geográfico:** Ensanche (activo) y Zona Vieja / San Pedro de Santiago de Compostela.
-* **Hitos de Campo Reales (28/11/2026):**
-  - [x] Jornada 1 (Ensanche): `8,00 €` invertidos → **12 oportunidades calificadas (`CPL 0,67 €`)**, 1 entrega confirmada (**Rojas Chan**, 20 €), 3 decisores directos (*Black Ball*, *Diplomático*, *Café Sar*) y 6 descartes registrados en Supabase Cloud (`220` leads totales: `161` Santiago + `59` Noia).
-  - [x] Sincronización completa en Supabase Cloud, `crm-leads-snapshot.json` y Google Sheets (`CRM - Santiago, España`).
+* **Hitos de Campo Reales (28/11/2026 y 03/12/2026):**
+  - [x] **Jornada 1 (28/11 — Ensanche):** `8,00 €` invertidos → **12 oportunidades calificadas (`CPL 0,67 €`)**, 1 entrega confirmada (**Rojas Chan**, 20 €), 3 decisores directos (*La Taquilla / Black Ball*, *Diplomático*, *Café Sar*) y 6 descartes registrados en Supabase Cloud (`220` leads totales: `161` Santiago + `59` Noia).
+  - [x] **Jornada 2 (03/12 — Primera Venta Real):** **Rojas Chan** entregado, instalado y cobrado (**`20,00 €` pago único**, COGS `~4,40 €`, ganancia bruta `~15,60 €`, **margen bruto `78,0 %`**; *break-even* traslado `15,00–15,60 €` en 1 ud / costo hundido con viaje de básquet). Demo presencial positiva de Carta QR + Modo TV en vídeo en **Mi Valle Café Bar Colombiano** (stand-by / quedaron en llamar). Contacto natural en **La Taquilla (Black Ball)** con la pareja del dueño y **Fran** (*«el de la tarjeta de Google»*). Networking orgánico en Santiago (perfil financiero/inversiones en IG). Validada estrategia de *anclaje visual + downsell a 20 €* (`DEC-43`).
+  - [x] Sincronización completa en Supabase Cloud, `crm-leads-snapshot.json` y Google Sheets (`CRM - Santiago, España`): **`1` Ganado**, `1` En negociación, `10` Contactados, `6` Perdidos, `202` Por visitar.
   - [x] Archivo maestro y backlog semanal integrados en `docs/departamentos/1_organizacion/informe_prospeccion_santiago_2026-11-28.md`.
 
 #### 🎯 Sprint Semanal Activo (30 Nov – 04 Dic 2026 · Organización General)
-* **Bloque A — Lunes 30/11 (Comercial & Compras):**
-  - [ ] **[P0]** Enviar WhatsApp a **Fran — Black Ball (`681050160`)** (11:00–12:30, 25 € expositor + upsell Carta QR 15 €/mes, entrega jue 03/12).
-  - [ ] **[P0]** Enviar WhatsApp a **Helver — Café Bar Diplomático (`633141933`)** citando a **Moñi** (25 €, entrega jue 03/12).
-  - [ ] **[P0]** Enviar **Email breve (4–5 líneas)** a **María — Café Sar** (pactar 5 min jue 03/12 con muestra).
-  - [x] **[P0]** Logo oficial (`@rojaschang1`), enlace Google Reviews (`ChIJB60DIXP_Lg0RAoVUsyHvBME`) y paquete de imprenta 300 DPI (`PDF A4 100%` + PNGs) de **Rojas Chan** verificados en Descargas (`20 €` acordados).
-  - [ ] **[P1]** Comprar **soportes de madera con ranura** (3–5 uds iniciales) y pack **pegatinas NFC NTAG215** (20–30 uds, 25–30 mm) + app **NFC Tools**.
-* **Bloque B — Martes 01/12 y Miércoles 02/12 (Producción & Logística):**
-  - [ ] **[P0]** Imprimir (cartulina 300g) y plastificar **Rojas Chan** + diseños aprobados por WhatsApp (verificar todos los QR; NFC siempre por detrás tras plastificar).
-  - [ ] **[P1]** Preparar carpeta **offline** en iPhone: demo **Menú con vídeos** (*Mi Valle*) + demo **Carta QR Fluxo** (*La Cervecería Internacional*).
-  - [ ] **[P1/P2]** Comprar billetes Monbus jue 03/12 (`15:00 → 15:47` / vuelta `18:30 → 19:02`), dejar pack de entreno armado y power bank al 100 %.
-* **Bloque C — Jueves 03/12 (Ejecución Presencial Santiago):**
-  - [ ] **[P0 | 15:55–16:10]** Primera parada obligatoria: **Ad gelo Café Lounge** (ventana tranquila 16:00).
-  - [ ] **[P0]** Entrega y cobro (**20 €**) en **Rojas Chan** (`San Pedro de Mezonzo, 28`) + cierres pactados (*Black Ball*, *Diplomático*, *Café Sar*).
-  - [ ] **[P1]** Demo offline de Menú con vídeos en **Mi Valle** (`Frei Rosendo Salvado, 6`).
-  - [ ] **[P2]** Pasadas breves (*Jocar*, *Montoto*, *Milay*, *Dalia*), sondeo Carta QR/Fluxo en **La Cervecería Internacional** (buscar a **Enrique**) y puertas nuevas en **Praza de Vigo / Frei Rosendo Salvado**.
+* **Bloque A — Lunes 30/11 a Miércoles 02/12 (Producción, CRM & Producto):**
+  - [x] **[P0]** Logo oficial (`@rojaschang1`), enlace Google Reviews (`ChIJB60DIXP_Lg0RAoVUsyHvBME`), diseño Solo QR, impresión/plastificado y soporte de madera de **Rojas Chan** completados.
+  - [x] **[P0]** Seguimiento a **Helver — Café Bar Diplomático (`633141933`)**: logos vectoriales y boceto enviados; diferido por cierre vacacional (`18/01–08/03/2027`) para retomar el `01/04/2027`.
+  - [x] **[P1]** Demo **Menú con vídeos + Modo TV 16:9** (*Mi Valle*) + **Tarjeta de Contacto Digital (`/contacto`)** + **Reseñas IA** desplegados en producción.
+  - [ ] **[P1]** Retomar contacto con **María — Café Sar** (`maria.cafesar@gmail.com`) si aplica en próxima ronda.
+* **Bloque B — Jueves 03/12 (Ejecución Presencial Santiago — Completada):**
+  - [x] **[P0]** Entrega, instalación y cobro (**`20,00 €`**) en **Rojas Chan** (`San Pedro de Mezonzo, 28`) — **1er cliente de pago**.
+  - [x] **[P1]** Demo presencial de Carta QR y Modo TV en vídeo en **Mi Valle** (`Frei Rosendo Salvado, 6`) — recepción muy positiva, quedaron en llamar.
+  - [x] **[P1]** Contacto presencial en **La Taquilla (Black Ball)** (`Fernando III o Santo, 14`) con pareja del dueño y vínculo natural con **Fran** + networking financiero orgánico.
+* **Bloque C — Próximas Acciones de Seguimiento (Desde 04/12):**
+  - [ ] **[P0]** Enviar **mensaje corto de cortesía a Rojas Chan** por no haber podido volver a tomar algo antes del partido.
+  - [ ] **[P1 | ~08/12]** **Seguimiento suave a Mi Valle** (`WhatsApp`, `@mivallecafebar` o pasada corta) si no contactan primero.
+  - [ ] **[P1 | Próxima visita Santiago]** Pasar por **La Taquilla (Black Ball)** a abonar el café pendiente y saludar a **Fran** sin presionar (dejar que él retome el tema).
+  - [ ] **[P2]** Imputar costo exacto de traslados del 03/12 para consolidar balance neto real y retomar paradas pendientes (*Ad gelo* 16:00, *La Cervecería Internacional*, *Jocar*, *Montoto*).
 * **Bloque D — Producto Fluxo y Diferido:**
   - [ ] **[P3]** Roadmap de Descubrimiento (validar con dueños antes de programar): *Modo Pantalla Cliente Web con Fotos + QR Reseña al Cobrar* y *Comandero por Voz IA*.
   - [ ] **[P3 | 04/01/2027]** Retomar **Restaurante Krystal** (`Praza Roxa, 4`).
+  - [ ] **[P3 | 01/04/2027]** Retomar **Café Bar Diplomático** (Helver, post-vacaciones).
 * **Objetivos de Escalado:**
   - Penetración en hostelería de alta densidad turística y rotación intensiva.
   - Alianzas estratégicas con distribuidores técnicos locales de TPV ("Instalamos Fluxo sin tocar tu TPV actual").

@@ -6,6 +6,33 @@
 
 ## 🕒 Registro de Eventos y Actualizaciones
 
+### [2026-12-04 08:50] — Jornada Comercial Santiago (03/12): 1ª Venta Cerrada (Rojas Chan · 20 €), Seguimiento Activo, Reseñas IA y Tarjeta Digital `/contacto`
+* **Departamentos Sincronizados:** Organización General (Depto 1), Marketing & Ventas (Depto 2), Diseño de Marca & UI (Depto 3) e Ingeniería & Producto / Program Data (Depto 4).
+* **Hitos Comerciales y Balance Económico (03/12/2026 — Santiago de Compostela):**
+  1. **Primera Venta Cerrada y Cobrada — Rojas Chan (`Chifa Rojas Chang` · Estado: `Ganado`):**
+     - Entrega e instalación sin fricción del expositor físico de reseñas de Google (Solo QR).
+     - **Ingreso:** `20,00 €` (pago único). **Costo directo estimado (COGS):** `~4,40 €` (rango `4,00–5,00 €`: soporte `1,90 €` + impresión/papel `~2,10–2,90 €`).
+     - **Ganancia bruta (antes de traslados):** `~15,60 €` (rango `15,00–16,00 €`) — **Margen bruto: `78,0 %`** (`75,0 %–80,0 %`).
+     - **Criterio de traslados:** Pendiente imputar costo exacto de viaje para neto final; si coincide con partido de básquet actúa como **costo hundido** (neto `~15,60 €`). Si se imputa a la operación, el *break-even* de traslado es `15,00–15,60 €` para 1 unidad y desde la 2ª venta en la misma jornada el margen entra limpio.
+     - **Pendiente:** Enviar mensaje corto de cortesía por no haber podido volver a tomar algo antes del partido.
+  2. **Demos, Seguimiento Activo y Networking:**
+     - **Mi Valle Café Bar Colombiano (`En negociación` / Stand-by):** Demo presencial de Carta QR y Modo TV en vídeo con recepción muy positiva (visualizaron cómo quedaría en pantalla). Aún no consultaron precio y quedaron en llamar. Próximo paso: seguimiento suave en unos días (`WhatsApp`, `@mivallecafebar` o pasada corta) si no contactan primero.
+     - **La Taquilla (Black Ball · `Contactado`):** Explicación de la tarjeta de reseñas (`20 €` pago único) a la pareja del dueño (mostró interés). Contacto personal posterior con **Fran** (dueño, `681050160`) en tono relajado como cliente; al escribirle por un café pendiente de pago, asoció directamente el contacto (*«el de la tarjeta de Google»*). Próximo paso: pasar en próxima visita a Santiago a abonar el café y saludar sin presionar, dejando que retome el tema si le interesa.
+     - **Café Bar Diplomático (`Contactado` · Diferido):** Helver pospone por temporada baja y cierre vacacional (`18/01`–`08/03/2027`); agendado para retomar el `01/04/2027` (aclarado producto de pago único).
+     - **Networking orgánico:** Nuevo contacto en Santiago (perfil financiero/inversiones) generado en La Taquilla con intercambio de Instagram.
+  3. **Producto Desplegado y Estrategia Validada (`DEC-43`):**
+     - **Tarjeta de contacto digital Fluxo (`/contacto` + `CRMContactCardModal.tsx`, commit `4359aaa`):** Evolucionada desde el concepto inicial a un pase táctil estilo Apple Wallet con QR `vCard` offline escaneable sin NFC, modal de escaneo a pantalla completa, descarga nativa `.vcf` (`/api/contact/vcard`) y firma `Emiliano Gomez`.
+     - **Reseñas IA + Cerebro del Local (commit `5655a47`):** Operativo en `/admin/crm` y `/staff/admin/[slug]` con tablas `business_ai_profiles` y `review_responses` en Supabase Cloud y `GEMINI_API_KEY` + `GOOGLE_MAPS_API_KEY` configurados en Vercel.
+     - **Estrategia de prospección validada:** *Anclaje y downsell* (entrar con maqueta visual específica por rubro y bajar a la tarjeta de reseñas de `20 €` como puerta de entrada).
+* **Estado CRM 100 % Sincronizado (Supabase Cloud + `crm-leads-snapshot.json` + Google Sheets `CRM - Santiago, España`):** `220` locales totales (`161` Santiago + `59` Noia) → **`1` Ganado (`Rojas Chan`, `20 €` único)**, `1` En negociación (`Mi Valle`), `10` Contactados (incl. `La Taquilla (Black Ball)` y `Diplomático`), `6` Perdidos y `202` Por visitar.
+* **Próximas Acciones Activas:**
+  - **Cortesía Rojas Chan:** Mensaje breve de cortesía por no haber podido pasar antes del partido.
+  - **Seguimiento Mi Valle (08/12):** Toque suave por WhatsApp / `@mivallecafebar` o pasada corta si no llaman antes.
+  - **La Taquilla (próxima visita Santiago):** Abonar el café pendiente y saludar a Fran sin presionar.
+  - **Tarea 2 (Backlog):** Vídeo de Landing Page (Pendiente).
+
+---
+
 ### [2026-12-02 13:33] — Cierre de Tarea 10: Seguimiento a Helver (Café Bar Diplomático)
 * **Departamentos Sincronizados:** Marketing & Ventas (Depto 2) y Organización General (Depto 1).
 * **Estado:** Marcada como completada `[x]`.
